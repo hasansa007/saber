@@ -111,6 +111,7 @@ settings:
     allowInsecureConnections: Allow insecure connections
     editorToolbarAlignment: Toolbar position
     editorToolbarShowInFullscreen: Show the toolbar in fullscreen mode
+    editorFloatingPalette: Floating tool palette
     editorAutoInvert: Invert notes in dark mode
     preferGreyscale: Prefer greyscale colors
     maxImageSize: Maximum image size
@@ -269,6 +270,7 @@ update:
   downloadNotAvailableYet: The download isn't available yet for your platform. Please check back shortly.
 editor:
   toolbar:
+    togglePalette: Toggle tool palette
     toggleColors: Toggle colors (Ctrl C)
     select: Select
     toggleEraser: Toggle eraser (Ctrl E)

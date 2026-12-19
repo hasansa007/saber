@@ -30,6 +30,7 @@ import 'package:saber/components/theming/saber_theme.dart';
 import 'package:saber/components/toolbar/color_bar.dart';
 import 'package:saber/components/toolbar/editor_bottom_sheet.dart';
 import 'package:saber/components/toolbar/editor_page_manager.dart';
+import 'package:saber/components/toolbar/floating_palette.dart';
 import 'package:saber/components/toolbar/pencil_palette.dart';
 import 'package:saber/components/toolbar/toolbar.dart';
 import 'package:saber/data/apple_pencil.dart';
@@ -187,6 +188,10 @@ class EditorState extends State<Editor> {
   StreamSubscription<ApplePencilEvent>? _applePencilSubscription;
 
   final _bodyKey = GlobalKey();
+  final _toolbarKey = GlobalKey<ToolbarState>();
+
+  /// Whether the floating palette is open, if it's enabled.
+  var _isFloatingPaletteOpen = true;
 
   /// Where the squeeze palette is open, relative to [_bodyKey].
   /// Null if it's closed.
@@ -950,6 +955,28 @@ class EditorState extends State<Editor> {
     if (mounted) setState(() {});
   }
 
+  void toggleTextEditing() => setState(() {
+    if (currentTool == Tool.textEditing) {
+      currentTool = Pen.currentPen;
+      for (final page in coreInfo.pages) {
+        // unselect text, but maintain cursor position
+        page.quill.controller.moveCursorToPosition(
+          page.quill.controller.selection.extentOffset,
+        );
+        page.quill.focusNode.unfocus();
+      }
+    } else {
+      currentTool = Tool.textEditing;
+      quillFocus.value = coreInfo.pages[currentPageIndex].quill
+        ..focusNode.requestFocus();
+    }
+  });
+
+  void toggleFingerDrawing() {
+    stows.editorFingerDrawing.value = !stows.editorFingerDrawing.value;
+    lastSeenPointerCount = 0;
+  }
+
   void setColor(Color color) {
     setState(() {
       updateColorBar(color);
@@ -1599,7 +1626,11 @@ class EditorState extends State<Editor> {
         stows.editorToolbarAlignment.value == .left ||
         stows.editorToolbarAlignment.value == .right;
 
-    final Widget canvas = CanvasGestureDetector(
+    final useFloatingPalette =
+        stows.editorFloatingPalette.value &&
+        MediaQuery.sizeOf(context).width >= FloatingPalette.minScreenWidth;
+
+    final Widget canvasGestureDetector = CanvasGestureDetector(
       key: _canvasGestureDetectorKey,
       filePath: coreInfo.filePath,
       isDrawGesture: isDrawGesture,
@@ -1636,6 +1667,29 @@ class EditorState extends State<Editor> {
       transformationController: _transformationController,
     );
 
+    // Not over the toolbar's bars, so that it doesn't cover them
+    final Widget canvas = Stack(
+      children: [
+        Positioned.fill(child: canvasGestureDetector),
+        if (useFloatingPalette &&
+            _isFloatingPaletteOpen &&
+            !coreInfo.readOnly &&
+            (!DynamicMaterialApp.isFullscreen ||
+                stows.editorToolbarShowInFullscreen.value))
+          Positioned.fill(
+            child: FloatingPalette(
+              currentTool: currentTool,
+              setTool: setTool,
+              setColor: setColor,
+              undo: undo,
+              isUndoPossible: history.canUndo,
+              redo: redo,
+              isRedoPossible: history.canRedo,
+            ),
+          ),
+      ],
+    );
+
     final readonlyBanner = ReadOnlyBanner(
       coreInfo.readOnlyReason,
       action: coreInfo.readOnlyReason == .versionTooNew
@@ -1652,6 +1706,8 @@ class EditorState extends State<Editor> {
       child: SafeArea(
         bottom: stows.editorToolbarAlignment.value != .up,
         child: Toolbar(
+          key: _toolbarKey,
+          showButtons: !useFloatingPalette,
           readOnly: coreInfo.readOnly,
           setTool: (tool) {
             if (tool is Eraser && currentTool is Eraser) {
@@ -1730,30 +1786,12 @@ class EditorState extends State<Editor> {
           setColor: setColor,
           quillFocus: quillFocus,
           textEditing: currentTool == Tool.textEditing,
-          toggleTextEditing: () => setState(() {
-            if (currentTool == Tool.textEditing) {
-              currentTool = Pen.currentPen;
-              for (final page in coreInfo.pages) {
-                // unselect text, but maintain cursor position
-                page.quill.controller.moveCursorToPosition(
-                  page.quill.controller.selection.extentOffset,
-                );
-                page.quill.focusNode.unfocus();
-              }
-            } else {
-              currentTool = Tool.textEditing;
-              quillFocus.value = coreInfo.pages[currentPageIndex].quill
-                ..focusNode.requestFocus();
-            }
-          }),
+          toggleTextEditing: toggleTextEditing,
           undo: undo,
           isUndoPossible: history.canUndo,
           redo: redo,
           isRedoPossible: history.canRedo,
-          toggleFingerDrawing: () {
-            stows.editorFingerDrawing.value = !stows.editorFingerDrawing.value;
-            lastSeenPointerCount = 0;
-          },
+          toggleFingerDrawing: toggleFingerDrawing,
           pickPhoto: _pickPhotos,
           paste: paste,
           exportAsSba: exportAsSba,
@@ -1851,6 +1889,7 @@ class EditorState extends State<Editor> {
                   triggerSave: saveToFile,
                 ),
                 actions: [
+                  if (useFloatingPalette) ..._floatingPaletteActions(),
                   IconButton(
                     icon: const AdaptiveIcon(
                       icon: Icons.insert_page_break,
@@ -1925,7 +1964,8 @@ class EditorState extends State<Editor> {
         ),
         floatingActionButton:
             (DynamicMaterialApp.isFullscreen &&
-                !stows.editorToolbarShowInFullscreen.value)
+                (useFloatingPalette ||
+                    !stows.editorToolbarShowInFullscreen.value))
             ? FloatingActionButton(
                 shape: platform.isCupertino ? const CircleBorder() : null,
                 onPressed: () {
@@ -1936,6 +1976,78 @@ class EditorState extends State<Editor> {
             : null,
       ),
     );
+  }
+
+  /// The toolbar buttons that aren't in the [FloatingPalette].
+  List<Widget> _floatingPaletteActions() {
+    final enabled = !coreInfo.readOnly;
+    return [
+      IconButton(
+        icon: const AdaptiveIcon(
+          icon: Icons.draw_outlined,
+          cupertinoIcon: CupertinoIcons.pencil_circle,
+        ),
+        selectedIcon: const AdaptiveIcon(
+          icon: Icons.draw,
+          cupertinoIcon: CupertinoIcons.pencil_circle_fill,
+        ),
+        isSelected: _isFloatingPaletteOpen,
+        tooltip: t.editor.toolbar.togglePalette,
+        onPressed: enabled
+            ? () => setState(
+                () => _isFloatingPaletteOpen = !_isFloatingPaletteOpen,
+              )
+            : null,
+      ),
+      IconButton(
+        icon: const AdaptiveIcon(
+          icon: Icons.photo,
+          cupertinoIcon: CupertinoIcons.photo,
+        ),
+        tooltip: t.editor.toolbar.photo,
+        onPressed: enabled ? _pickPhotos : null,
+      ),
+      IconButton(
+        icon: const AdaptiveIcon(
+          icon: Icons.text_fields,
+          cupertinoIcon: CupertinoIcons.text_cursor,
+        ),
+        isSelected: currentTool == Tool.textEditing,
+        tooltip: t.editor.toolbar.text,
+        onPressed: enabled ? toggleTextEditing : null,
+      ),
+      if (!stows.hideFingerDrawingToggle.value)
+        ValueListenableBuilder(
+          valueListenable: stows.editorFingerDrawing,
+          builder: (context, value, child) => IconButton(
+            icon: child!,
+            isSelected: value,
+            tooltip: t.editor.toolbar.toggleFingerDrawing,
+            onPressed: enabled ? toggleFingerDrawing : null,
+          ),
+          child: const Icon(CupertinoIcons.hand_draw),
+        ),
+      IconButton(
+        icon: const AdaptiveIcon(
+          icon: Icons.fullscreen,
+          cupertinoIcon: CupertinoIcons.fullscreen,
+        ),
+        tooltip: t.editor.toolbar.fullscreen,
+        onPressed: enabled
+            ? () => _toolbarKey.currentState?.toggleFullscreen()
+            : null,
+      ),
+      IconButton(
+        icon: const AdaptiveIcon(
+          icon: Icons.share,
+          cupertinoIcon: CupertinoIcons.share,
+        ),
+        tooltip: t.editor.toolbar.export,
+        onPressed: enabled
+            ? () => _toolbarKey.currentState?.toggleExportBar()
+            : null,
+      ),
+    ];
   }
 
   void snackBarNeedsToSaveBeforeExiting() {

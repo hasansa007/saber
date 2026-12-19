@@ -11,7 +11,15 @@ import 'package:saber/data/tools/shape_pen.dart';
 import 'package:saber/i18n/strings.g.dart';
 
 class PenModal<T extends Pen> extends StatefulWidget {
-  const new({super.key, required this.getTool, required this.setTool});
+  const new({
+    super.key,
+    this.axis,
+    required this.getTool,
+    required this.setTool,
+  });
+
+  /// Defaults to following the toolbar.
+  final Axis? axis;
 
   /// Gets the current/last-used tool of type [T],
   /// e.g. [Pen.currentPen] or [Highlighter.currentHighlighter].
@@ -27,7 +35,8 @@ class PenModal<T extends Pen> extends StatefulWidget {
 class _PenModalState<T extends Pen> extends State<PenModal<T>> {
   @override
   Widget build(BuildContext context) {
-    final axis = stows.editorToolbarAlignment.value.axis.opposite;
+    final axis =
+        widget.axis ?? stows.editorToolbarAlignment.value.axis.opposite;
     final pen = widget.getTool();
 
     return Flex(
