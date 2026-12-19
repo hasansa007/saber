@@ -48,6 +48,7 @@ class Toolbar extends StatefulWidget {
     required this.toggleColorOptionsSignal,
     required this.pickPhoto,
     required this.paste,
+    required this.hasSelection,
     required this.duplicateSelection,
     required this.deleteSelection,
     required this.exportAsSba,
@@ -77,6 +78,7 @@ class Toolbar extends StatefulWidget {
 
   final VoidCallback paste;
 
+  final bool hasSelection;
   final VoidCallback duplicateSelection;
   final VoidCallback deleteSelection;
 
@@ -187,6 +189,14 @@ class _ToolbarState extends State<Toolbar> {
     );
   }
 
+  bool _doToolOptionsMatch(Tool tool) => switch (toolOptionsType.value) {
+    .hide => true,
+    .pen => tool == Pen.currentPen,
+    .highlighter => tool == Highlighter.currentHighlighter,
+    .pencil => tool == Pencil.currentPencil,
+    .select => tool == Select.currentSelect,
+  };
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
@@ -209,10 +219,11 @@ class _ToolbarState extends State<Toolbar> {
     };
 
     if (widget.currentTool == Select.currentSelect) {
-      // Enable selection bar only when selection is done
-      toolOptionsType.value = Select.currentSelect.doneSelecting
-          ? .select
-          : .hide;
+      // Enable selection bar only when something is selected
+      toolOptionsType.value = widget.hasSelection ? .select : .hide;
+    } else if (!_doToolOptionsMatch(widget.currentTool)) {
+      // The tool was changed from outside the toolbar, e.g. in the tool menu
+      toolOptionsType.value = .hide;
     }
 
     final bars = <Widget>[

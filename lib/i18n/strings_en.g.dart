@@ -161,6 +161,9 @@ class Translations$settings$en {
 
 	/// en: 'None'
 	String get applePencilGestureActionNone => 'None';
+
+	/// en: 'Tool menu'
+	String get applePencilGestureActionToolMenu => 'Tool menu';
 }
 
 // Path: logs

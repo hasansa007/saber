@@ -182,6 +182,7 @@ settings:
   autosaveDisabled: Never
   shapeRecognitionDisabled: Never
   applePencilGestureActionNone: None
+  applePencilGestureActionToolMenu: Tool menu
 logs:
   logs: Logs
   viewLogs: View logs

@@ -7,6 +7,7 @@ void main() {
       ApplePencilGestureAction.none: 'none',
       ApplePencilGestureAction.toggleEraser: 'toggle_eraser',
       ApplePencilGestureAction.toggleColors: 'toggle_colors',
+      ApplePencilGestureAction.toolMenu: 'tool_menu',
       ApplePencilGestureAction.fountainPen: 'fountain_pen',
       ApplePencilGestureAction.ballpointPen: 'ballpoint_pen',
       ApplePencilGestureAction.pencil: 'pencil',

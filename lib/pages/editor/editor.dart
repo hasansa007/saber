@@ -30,6 +30,7 @@ import 'package:saber/components/theming/saber_theme.dart';
 import 'package:saber/components/toolbar/color_bar.dart';
 import 'package:saber/components/toolbar/editor_bottom_sheet.dart';
 import 'package:saber/components/toolbar/editor_page_manager.dart';
+import 'package:saber/components/toolbar/tool_menu.dart';
 import 'package:saber/components/toolbar/toolbar.dart';
 import 'package:saber/data/apple_pencil_gesture_action.dart';
 import 'package:saber/data/apple_pencil_gesture_dispatcher.dart';
@@ -177,6 +178,12 @@ class EditorState extends State<Editor> {
   /// The last non-Eraser [currentTool] value.
   late Tool _lastNonEraserTool = Pen.currentPen;
   DateTime? _lastApplePencilSqueeze;
+
+  final _bodyKey = GlobalKey();
+
+  /// Where the [ToolMenu] is open, relative to [_bodyKey].
+  /// Null if it's closed.
+  Offset? _toolMenuLocation;
   StreamSubscription<ApplePencilGestureType>? _applePencilGestureSubscription;
 
   /// If the stylus button is pressed, or was pressed, during the current draw gesture.
@@ -943,6 +950,8 @@ class EditorState extends State<Editor> {
         _setTool(Eraser());
       case .toggleColors:
         toggleColorOptionsSignal.value++;
+      case .toolMenu:
+        toggleToolMenu(ApplePencilGestureDispatcher.instance.lastLocation);
       case .fountainPen:
         _setTool(Pen.fountainPen());
       case .ballpointPen:
@@ -958,6 +967,112 @@ class EditorState extends State<Editor> {
       case .laserPointer:
         _setTool(LaserPointer.currentLaserPointer);
     }
+  }
+
+  /// Opens the [ToolMenu] at [globalLocation], or in the center if it's null.
+  /// Closes it if it's already open.
+  @visibleForTesting
+  void toggleToolMenu(Offset? globalLocation) {
+    if (_toolMenuLocation != null) return _closeToolMenu();
+    if (coreInfo.readOnly) return;
+
+    final body = _bodyKey.currentContext?.findRenderObject() as RenderBox?;
+    if (body == null) return;
+
+    setState(() {
+      _toolMenuLocation = globalLocation == null
+          ? body.size.center(.zero)
+          : body.globalToLocal(globalLocation);
+    });
+  }
+
+  void _closeToolMenu() {
+    if (_toolMenuLocation == null) return;
+    setState(() => _toolMenuLocation = null);
+  }
+
+  void _setPenColor(Color color) {
+    setState(() {
+      updateColorBar(color);
+      (currentTool as Pen).color = currentTool is Highlighter
+          ? color.withAlpha(Highlighter.alpha)
+          : color;
+    });
+  }
+
+  /// Whether something is selected, and it's still on the page.
+  /// E.g. it might have been cleared, or the selection is from another note.
+  bool get _hasSelection {
+    final select = Select.currentSelect;
+    if (!select.doneSelecting) return false;
+
+    final SelectResult(:pageIndex, :strokes, :images) = select.selectResult;
+    final page = coreInfo.pages.elementAtOrNull(pageIndex);
+    if (page == null) return false;
+    return strokes.any(page.strokes.contains) ||
+        images.any(page.images.contains);
+  }
+
+  void _duplicateSelection() {
+    final select = currentTool as Select;
+    if (!select.doneSelecting) return;
+
+    setState(() {
+      final page = coreInfo.pages[select.selectResult.pageIndex];
+      final strokes = select.selectResult.strokes;
+      final images = select.selectResult.images;
+
+      const duplicationFeedbackOffset = Offset(25, -25);
+
+      final duplicatedStrokes = strokes.map((stroke) {
+        return stroke.copy()..shift(duplicationFeedbackOffset);
+      }).toList();
+
+      final duplicatedImages = images.map((image) {
+        return image.copy()
+          ..id = coreInfo.nextImageId++
+          ..dstRect.shift(duplicationFeedbackOffset);
+      }).toList();
+
+      page.strokes.addAll(duplicatedStrokes);
+      page.images.addAll(duplicatedImages);
+
+      select.selectResult = select.selectResult.copyWith(
+        strokes: duplicatedStrokes,
+        images: duplicatedImages,
+        path: select.selectResult.path.shift(duplicationFeedbackOffset),
+      );
+
+      history.recordChange(
+        HistoricAdd(strokes: duplicatedStrokes, images: duplicatedImages),
+      );
+      autosaveAfterDelay();
+    });
+  }
+
+  void _deleteSelection() {
+    final select = currentTool as Select;
+    if (!select.doneSelecting) {
+      return;
+    }
+
+    setState(() {
+      final page = coreInfo.pages[select.selectResult.pageIndex];
+      final strokes = select.selectResult.strokes;
+      final images = select.selectResult.images;
+
+      for (final stroke in strokes) {
+        page.strokes.remove(stroke);
+      }
+      for (final image in images) {
+        page.images.remove(image);
+      }
+
+      select.unselect();
+
+      history.recordChange(HistoricDelete(strokes: strokes, images: images));
+      autosaveAfterDelay();
+    });
   }
 
   void onMoveImage(EditorImage image, Rect offset) {
@@ -1631,71 +1746,9 @@ class EditorState extends State<Editor> {
           setTool: _setTool,
           currentTool: currentTool,
           toggleColorOptionsSignal: toggleColorOptionsSignal,
-          duplicateSelection: () {
-            final select = currentTool as Select;
-            if (!select.doneSelecting) return;
-
-            setState(() {
-              final page = coreInfo.pages[select.selectResult.pageIndex];
-              final strokes = select.selectResult.strokes;
-              final images = select.selectResult.images;
-
-              const duplicationFeedbackOffset = Offset(25, -25);
-
-              final duplicatedStrokes = strokes.map((stroke) {
-                return stroke.copy()..shift(duplicationFeedbackOffset);
-              }).toList();
-
-              final duplicatedImages = images.map((image) {
-                return image.copy()
-                  ..id = coreInfo.nextImageId++
-                  ..dstRect.shift(duplicationFeedbackOffset);
-              }).toList();
-
-              page.strokes.addAll(duplicatedStrokes);
-              page.images.addAll(duplicatedImages);
-
-              select.selectResult = select.selectResult.copyWith(
-                strokes: duplicatedStrokes,
-                images: duplicatedImages,
-                path: select.selectResult.path.shift(duplicationFeedbackOffset),
-              );
-
-              history.recordChange(
-                HistoricAdd(
-                  strokes: duplicatedStrokes,
-                  images: duplicatedImages,
-                ),
-              );
-              autosaveAfterDelay();
-            });
-          },
-          deleteSelection: () {
-            final select = currentTool as Select;
-            if (!select.doneSelecting) {
-              return;
-            }
-
-            setState(() {
-              final page = coreInfo.pages[select.selectResult.pageIndex];
-              final strokes = select.selectResult.strokes;
-              final images = select.selectResult.images;
-
-              for (final stroke in strokes) {
-                page.strokes.remove(stroke);
-              }
-              for (final image in images) {
-                page.images.remove(image);
-              }
-
-              select.unselect();
-
-              history.recordChange(
-                HistoricDelete(strokes: strokes, images: images),
-              );
-              autosaveAfterDelay();
-            });
-          },
+          hasSelection: _hasSelection,
+          duplicateSelection: _duplicateSelection,
+          deleteSelection: _deleteSelection,
           setColor: (color) {
             setState(() {
               updateColorBar(color);
@@ -1773,7 +1826,7 @@ class EditorState extends State<Editor> {
       body = Row(
         textDirection: editorToolbarAlignment == .left ? .ltr : .rtl,
         children: [
-          toolbar,
+          _hideBehindToolMenu(toolbar),
           Expanded(
             child: Column(
               children: [
@@ -1802,7 +1855,7 @@ class EditorState extends State<Editor> {
               child: canvas,
             ),
           ),
-          toolbar,
+          _hideBehindToolMenu(toolbar),
           readonlyBanner,
         ],
       );
@@ -1907,7 +1960,29 @@ class EditorState extends State<Editor> {
                   ),
                 ],
               ),
-        body: body,
+        body: Stack(
+          key: _bodyKey,
+          children: [
+            Positioned.fill(child: body),
+            if (_toolMenuLocation case final location?)
+              Positioned.fill(
+                child: ToolMenu(
+                  location: location,
+                  close: _closeToolMenu,
+                  currentTool: currentTool,
+                  setTool: _setTool,
+                  setColor: _setPenColor,
+                  hasSelection: _hasSelection,
+                  duplicateSelection: _duplicateSelection,
+                  deleteSelection: _deleteSelection,
+                  undo: undo,
+                  isUndoPossible: history.canUndo,
+                  redo: redo,
+                  isRedoPossible: history.canRedo,
+                ),
+              ),
+          ],
+        ),
         floatingActionButton:
             (DynamicMaterialApp.isFullscreen &&
                 !stows.editorToolbarShowInFullscreen.value)
@@ -1919,6 +1994,20 @@ class EditorState extends State<Editor> {
                 child: const Icon(Icons.fullscreen_exit),
               )
             : null,
+      ),
+    );
+  }
+
+  /// Hides [toolbar] while the [ToolMenu] is open, so only one is shown.
+  /// It keeps its space, so that the page doesn't move under the pencil.
+  Widget _hideBehindToolMenu(Widget toolbar) {
+    final isHidden = _toolMenuLocation != null;
+    return IgnorePointer(
+      ignoring: isHidden,
+      child: AnimatedOpacity(
+        opacity: isHidden ? 0 : 1,
+        duration: const Duration(milliseconds: 150),
+        child: toolbar,
       ),
     );
   }
