@@ -359,6 +359,10 @@ editor:
       staffs: Staffs
       tablature: Tablature
       cornell: Cornell
+  photoSource:
+    takePhoto: Take photo
+    chooseImages: Choose images
+    cameraUnavailable: Saber can't use the camera. You can allow it in the Settings app.
   photoPdfError:
     title: Error
     message: "PDF files cannot be added as image. Use \"@:editor.menu.import > PDF\" for that."
