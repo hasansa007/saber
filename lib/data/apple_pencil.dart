@@ -6,6 +6,8 @@ import 'package:logging/logging.dart';
 
 enum ApplePencilGesture { tap, squeeze }
 
+enum ApplePencilHaptic { alignment, pathCompleted }
+
 class ApplePencilEvent {
   const new(this.gesture, {this.isIgnored = false, this.location});
 
@@ -42,18 +44,29 @@ abstract final class ApplePencil {
   static void _attach() {
     if (!_isSupported) return;
     channel.setMethodCallHandler(_onMethodCall);
-    unawaited(_invoke('attach'));
+    _invoke('attach');
   }
 
   static void _detach() {
     if (!_isSupported) return;
     channel.setMethodCallHandler(null);
-    unawaited(_invoke('detach'));
+    _invoke('detach');
   }
 
-  static Future<void> _invoke(String method) async {
+  /// Plays a haptic in the Apple Pencil Pro.
+  /// [location] is in global logical pixels.
+  static void playHaptic(ApplePencilHaptic haptic, Offset location) {
+    if (!_isSupported) return;
+    _invoke('haptic', {
+      'type': haptic.name,
+      'x': location.dx,
+      'y': location.dy,
+    });
+  }
+
+  static void _invoke(String method, [Object? arguments]) async {
     try {
-      await channel.invokeMethod<Object?>(method);
+      await channel.invokeMethod<Object?>(method, arguments);
     } on MissingPluginException {
       log.warning('Apple Pencil plugin is missing');
     } on PlatformException catch (e) {

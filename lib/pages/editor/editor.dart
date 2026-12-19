@@ -30,6 +30,7 @@ import 'package:saber/components/theming/saber_theme.dart';
 import 'package:saber/components/toolbar/color_bar.dart';
 import 'package:saber/components/toolbar/editor_bottom_sheet.dart';
 import 'package:saber/components/toolbar/editor_page_manager.dart';
+import 'package:saber/components/toolbar/pencil_palette.dart';
 import 'package:saber/components/toolbar/toolbar.dart';
 import 'package:saber/data/apple_pencil.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
@@ -184,6 +185,12 @@ class EditorState extends State<Editor> {
   Tool? _previousTool;
 
   StreamSubscription<ApplePencilEvent>? _applePencilSubscription;
+
+  final _bodyKey = GlobalKey();
+
+  /// Where the squeeze palette is open, relative to [_bodyKey].
+  /// Null if it's closed.
+  Offset? _pencilPaletteLocation;
 
   /// If the stylus button is pressed, or was pressed, during the current draw gesture.
   ///
@@ -895,8 +902,27 @@ class EditorState extends State<Editor> {
       case .tap:
         switchToPreviousTool();
       case .squeeze:
-        break;
+        _togglePencilPalette(event.location);
     }
+  }
+
+  void _togglePencilPalette(Offset? globalLocation) {
+    if (coreInfo.readOnly || _isDrawing) return;
+    if (_pencilPaletteLocation != null) return _closePencilPalette();
+
+    final body = _bodyKey.currentContext?.findRenderObject() as RenderBox?;
+    if (body == null) return;
+    globalLocation ??= body.localToGlobal(body.size.center(.zero));
+
+    setState(() {
+      _pencilPaletteLocation = body.globalToLocal(globalLocation!);
+    });
+    ApplePencil.playHaptic(.alignment, globalLocation);
+  }
+
+  void _closePencilPalette() {
+    if (_pencilPaletteLocation == null) return;
+    setState(() => _pencilPaletteLocation = null);
   }
 
   /// Switches between the current tool and the one used before it.
@@ -922,6 +948,41 @@ class EditorState extends State<Editor> {
     }
 
     if (mounted) setState(() {});
+  }
+
+  void setColor(Color color) {
+    setState(() {
+      updateColorBar(color);
+
+      if (currentTool is Highlighter) {
+        (currentTool as Highlighter).color = color.withAlpha(Highlighter.alpha);
+      } else if (currentTool is Pen) {
+        (currentTool as Pen).color = color;
+      } else if (currentTool is Select) {
+        // Changes color of selected strokes
+        final select = currentTool as Select;
+        if (select.doneSelecting) {
+          final strokes = select.selectResult.strokes;
+
+          final colorChanges = <Stroke, Change<Color>>{};
+          for (final stroke in strokes) {
+            colorChanges[stroke] = Change(
+              previous: stroke.color,
+              current: color,
+            );
+            stroke.color = color;
+          }
+
+          history.recordChange(
+            HistoricColorChange(
+              pageIndex: strokes.first.pageIndex,
+              colorChanges: colorChanges,
+            ),
+          );
+          autosaveAfterDelay();
+        }
+      }
+    });
   }
 
   void onMoveImage(EditorImage image, Rect offset) {
@@ -1666,42 +1727,7 @@ class EditorState extends State<Editor> {
               autosaveAfterDelay();
             });
           },
-          setColor: (color) {
-            setState(() {
-              updateColorBar(color);
-
-              if (currentTool is Highlighter) {
-                (currentTool as Highlighter).color = color.withAlpha(
-                  Highlighter.alpha,
-                );
-              } else if (currentTool is Pen) {
-                (currentTool as Pen).color = color;
-              } else if (currentTool is Select) {
-                // Changes color of selected strokes
-                final select = currentTool as Select;
-                if (select.doneSelecting) {
-                  final strokes = select.selectResult.strokes;
-
-                  final colorChanges = <Stroke, Change<Color>>{};
-                  for (final stroke in strokes) {
-                    colorChanges[stroke] = Change(
-                      previous: stroke.color,
-                      current: color,
-                    );
-                    stroke.color = color;
-                  }
-
-                  history.recordChange(
-                    HistoricColorChange(
-                      pageIndex: strokes.first.pageIndex,
-                      colorChanges: colorChanges,
-                    ),
-                  );
-                  autosaveAfterDelay();
-                }
-              }
-            });
-          },
+          setColor: setColor,
           quillFocus: quillFocus,
           textEditing: currentTool == Tool.textEditing,
           toggleTextEditing: () => setState(() {
@@ -1877,7 +1903,26 @@ class EditorState extends State<Editor> {
                   ),
                 ],
               ),
-        body: body,
+        body: Stack(
+          key: _bodyKey,
+          children: [
+            Positioned.fill(child: body),
+            if (_pencilPaletteLocation case final location?)
+              Positioned.fill(
+                child: PencilPalette(
+                  location: location,
+                  close: _closePencilPalette,
+                  currentTool: currentTool,
+                  setTool: setTool,
+                  setColor: setColor,
+                  undo: undo,
+                  isUndoPossible: history.canUndo,
+                  redo: redo,
+                  isRedoPossible: history.canRedo,
+                ),
+              ),
+          ],
+        ),
         floatingActionButton:
             (DynamicMaterialApp.isFullscreen &&
                 !stows.editorToolbarShowInFullscreen.value)

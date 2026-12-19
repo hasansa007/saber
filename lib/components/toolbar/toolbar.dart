@@ -102,6 +102,20 @@ class _ToolbarState extends State<Toolbar> {
     super.initState();
   }
 
+  @override
+  void didUpdateWidget(Toolbar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The tool can be changed from outside the toolbar, e.g. by a stylus
+    final isOptionsForCurrentTool = switch (toolOptionsType.value) {
+      .hide => true,
+      .pen => widget.currentTool == Pen.currentPen,
+      .highlighter => widget.currentTool == Highlighter.currentHighlighter,
+      .pencil => widget.currentTool == Pencil.currentPencil,
+      .select => widget.currentTool is Select,
+    };
+    if (!isOptionsForCurrentTool) toolOptionsType.value = .hide;
+  }
+
   void _setState() => setState(() {});
 
   Keybinding? _ctrlF;
