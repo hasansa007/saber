@@ -111,7 +111,6 @@ class _FloatingPaletteState extends State<FloatingPalette> {
                         ),
                       ),
                       PaletteTools(
-                        showLaserPointer: true,
                         currentTool: currentTool,
                         setTool: widget.setTool,
                         undo: widget.undo,

@@ -1,16 +1,18 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:saber/components/toolbar/color_option.dart';
+import 'package:saber/components/toolbar/color_bar.dart';
 import 'package:saber/components/toolbar/pencil_palette.dart';
-import 'package:saber/components/toolbar/size_picker.dart';
+import 'package:saber/components/toolbar/toolbar.dart';
 import 'package:saber/data/apple_pencil.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/flavor_config.dart';
+import 'package:saber/data/prefs.dart';
 import 'package:saber/data/tools/_tool.dart';
 import 'package:saber/data/tools/eraser.dart';
 import 'package:saber/data/tools/highlighter.dart';
 import 'package:saber/data/tools/pen.dart';
+import 'package:saber/i18n/strings.g.dart';
 import 'package:saber/pages/editor/editor.dart';
 
 import 'utils/test_mock_channel_handlers.dart';
@@ -112,26 +114,161 @@ void main() {
       Finder inPalette(Finder finder) =>
           find.descendant(of: find.byType(PencilPalette), matching: finder);
 
-      expect(inPalette(find.byType(SizePicker)), findsNothing);
+      final thickest = find.byKey(const ValueKey(('size', 2)));
+      expect(thickest, findsNothing);
       await tester.tap(inPalette(find.byTooltip(Pen.currentPen.name)));
       await tester.pump();
       expect(state.currentTool, Pen.currentPen);
-      expect(inPalette(find.byType(SizePicker)), findsOneWidget);
 
       final color = PencilPalette.colors[2];
-      await tester.tap(inPalette(find.byType(ColorOption)).at(2));
+      await tester.tap(find.byKey(ValueKey(color)));
       await tester.pump();
       expect(Pen.currentPen.color.toARGB32(), color.toARGB32());
+
+      final previousSize = Pen.currentPen.options.size;
+      addTearDown(() => Pen.currentPen.options.size = previousSize);
+      final thickestSize = PencilPalette.sizesOf(Pen.currentPen).last;
+      expect(thickestSize, isNot(previousSize));
+      await tester.tap(thickest);
+      await tester.pump();
+      expect(Pen.currentPen.options.size, thickestSize);
       expect(find.byType(PencilPalette), findsOneWidget);
     }, variant: iOS);
 
-    testWidgets('touching outside closes the palette', (tester) async {
-      await tester._pumpEditor();
-      await tester._pencil('squeeze', location: const Offset(400, 100));
-      await tester.tapAt(const Offset(20, 400));
+    testWidgets('palette replaces the toolbar while open', (tester) async {
+      final state = await tester._pumpEditor();
+      state.setTool(Pen.currentPen);
+      await tester.pump();
+      final toolbar = find.byType(Toolbar);
+      final toolbarEraser = find.descendant(
+        of: toolbar,
+        matching: find.byTooltip(t.editor.toolbar.toggleEraser),
+      );
+      double opacity() => tester
+          .widget<FadeTransition>(
+            find
+                .ancestor(of: toolbar, matching: find.byType(FadeTransition))
+                .first,
+          )
+          .opacity
+          .value;
+      final rect = tester.getRect(toolbar);
+      expect(opacity(), 1);
+
+      await tester._pencil('squeeze', location: const Offset(400, 300));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(opacity(), 0);
+      expect(toolbarEraser.hitTestable(), findsNothing);
+      expect(tester.getRect(toolbar), rect, reason: 'The page must not move');
+
+      await tester._pencil('squeeze');
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(opacity(), 1);
+      expect(toolbarEraser.hitTestable(), findsOneWidget);
+    }, variant: iOS);
+
+    testWidgets('every palette button can be tapped', (tester) async {
+      final state = await tester._pumpEditor();
+      state.setTool(Pen.currentPen);
+      // opens upwards, then downwards
+      for (final location in const [Offset(400, 500), Offset(400, 80)]) {
+        await tester._pencil('squeeze', location: location);
+        await tester.pump(const Duration(milliseconds: 200));
+        final buttons = find.descendant(
+          of: find.byType(PencilPalette),
+          matching: find.byType(IconButton),
+        );
+        expect(buttons, findsNWidgets(10 + 6 + 3));
+        expect(buttons.hitTestable(), findsNWidgets(10 + 6 + 3));
+        final thinnest = find.descendant(
+          of: find.byKey(const ValueKey(('size', 0))),
+          matching: find.byType(DecoratedBox),
+        );
+        expect(tester.getSize(thinnest.last), const Size.square(5));
+        await tester._pencil('squeeze');
+      }
+    }, variant: iOS);
+
+    test('palette always offers the current size', () {
+      final pen = Pen.fountainPen();
+      for (final size in [1.0, 4.0, 5.0, 17.0, 25.0]) {
+        pen.options.size = size;
+        final sizes = PencilPalette.sizesOf(pen);
+        expect(sizes, contains(size));
+        expect(sizes, [...sizes]..sort());
+        expect(sizes.toSet(), hasLength(3));
+      }
+    });
+
+    testWidgets('missing a button keeps the palette open', (tester) async {
+      final state = await tester._pumpEditor();
+      state.setTool(Pen.currentPen);
+      await tester._pencil('squeeze', location: const Offset(400, 400));
+      final palette = tester.getRect(
+        find.descendant(
+          of: find.byType(PencilPalette),
+          matching: find.byType(TapRegion),
+        ),
+      );
+      // between the two arcs
+      await tester.tapAt(palette.bottomCenter - const Offset(0, 22 + 126));
+      await tester.pump();
+      expect(find.byType(PencilPalette), findsOneWidget);
+      // in the middle, where the pencil is
+      await tester.tapAt(palette.bottomCenter - const Offset(0, 22 + 40));
       await tester.pump();
       expect(find.byType(PencilPalette), findsNothing);
     }, variant: iOS);
+
+    testWidgets('touching outside only closes the palette', (tester) async {
+      final state = await tester._pumpEditor();
+      state.setTool(Pen.currentPen);
+      final strokes = state.coreInfo.pages.first.strokes;
+
+      Future<void> draw() async {
+        final pencil = await tester.startGesture(
+          const Offset(300, 400),
+          kind: .stylus,
+        );
+        for (int i = 0; i < 10; ++i) {
+          await pencil.moveBy(const Offset(5, 5));
+        }
+        await pencil.up();
+        await tester.pump();
+      }
+
+      await tester._pencil('squeeze', location: const Offset(400, 100));
+      await draw();
+      expect(find.byType(PencilPalette), findsNothing);
+      expect(strokes, isEmpty);
+
+      await draw();
+      expect(strokes, hasLength(1));
+    }, variant: iOS);
+
+    testWidgets('palette turns the eraser on and off', (tester) async {
+      final state = await tester._pumpEditor();
+      state.setTool(Pen.currentPen);
+      await tester._pencil('squeeze');
+      final eraser = find.descendant(
+        of: find.byType(PencilPalette),
+        matching: find.byTooltip(t.editor.toolbar.toggleEraser),
+      );
+      await tester.tap(eraser);
+      await tester.pump();
+      expect(state.currentTool, isA<Eraser>());
+      await tester.tap(eraser);
+      await tester.pump();
+      expect(state.currentTool, Pen.currentPen);
+    }, variant: iOS);
+
+    test('palette keeps the preset colors and their names', () {
+      stows.pinnedColors.value = [Colors.red.toARGB32().toString()];
+      addTearDown(() => stows.pinnedColors.value = []);
+      final red = PencilPalette.colors.first;
+      expect(red, Colors.red);
+      expect(ColorBar.findColorName(red), t.editor.colors.red);
+    });
 
     testWidgets('double-tap does nothing while typing', (tester) async {
       final state = await tester._pumpEditor();
@@ -167,5 +304,7 @@ extension on WidgetTester {
       null,
     );
     await pump();
+    // the palette's opening animation
+    await pump(const Duration(milliseconds: 200));
   }
 }
