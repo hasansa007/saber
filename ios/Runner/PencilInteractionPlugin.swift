@@ -71,7 +71,6 @@ final class PencilInteractionPlugin: NSObject, FlutterPlugin {
     let location = CGPoint(x: x, y: y)
     switch arguments["type"] as? String {
     case "alignment": generator.alignmentOccurred(at: location)
-    case "pathCompleted": generator.pathCompleted(at: location)
     default: break
     }
   }

@@ -17,16 +17,17 @@ Mac (Xcode → iPad with Pencil Pro) at the marked checkpoints.
 5. Floating, draggable tool palette (Notes/Freeform style) that hides with a tap on the pen
    button; keep the old bottom bar as a setting.
 6. Hover preview of the tip or eraser circle.
-7. Hold at the end of a stroke to snap it to a shape from the normal pen; haptic on snap.
+7. (Dropped: hold at the end of a stroke to snap it to a shape.)
 8. Ruler / protractor.
 
 ## Phase 2 — Editing  ✅ checkpoint: device test
-1. Selection: corner handles to resize (keeping the aspect ratio) and rotate; colour,
-   thickness, cut / copy / paste (also across pages).
+1. Selection: corner handles to resize (keeping the aspect ratio) and rotate; colour and
+   thickness.
 2. Partial ("pixel") eraser beside the whole-stroke eraser; choose the mode from the palettes.
 3. "Take photo" when inserting an image (`image_picker`, `ImageSource.camera`).
 
 ## Not planned
+Cut / copy / paste (saber-notes/saber#1900 is open for it), holding to snap to a shape.
 Convert handwriting to text, Math Notes (the user wants handwriting kept as written).
 Barrel roll: later, if wanted.
 
