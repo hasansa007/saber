@@ -3,7 +3,6 @@ import 'dart:collection';
 import 'dart:math';
 import 'dart:ui';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:keybinder/keybinder.dart';
@@ -11,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/canvas/hud/canvas_hud.dart';
 import 'package:saber/components/canvas/interactive_canvas.dart';
 import 'package:saber/components/canvas/multi_finger_tap_detector.dart';
+import 'package:saber/data/apple_pencil.dart';
 import 'package:saber/data/editor/page.dart';
 import 'package:saber/data/extensions/change_notifier_extensions.dart';
 import 'package:saber/data/extensions/matrix4_extensions.dart';
@@ -486,7 +486,7 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
           onPointerUp: _listenerPointerUpEvent,
           onPointerHover: _listenerPointerHoverEvent,
           child: MultiFingerTapDetector(
-            enabled: defaultTargetPlatform == .iOS && !widget.isTextEditing(),
+            enabled: ApplePencil.isSupported && !widget.isTextEditing(),
             onTwoFingerTap: widget.undo,
             onThreeFingerTap: widget.redo,
             child: GestureDetector(
