@@ -31,6 +31,7 @@ import 'package:saber/components/toolbar/color_bar.dart';
 import 'package:saber/components/toolbar/editor_bottom_sheet.dart';
 import 'package:saber/components/toolbar/editor_page_manager.dart';
 import 'package:saber/components/toolbar/toolbar.dart';
+import 'package:saber/data/apple_pencil.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/editor/editor_exporter.dart';
 import 'package:saber/data/editor/editor_history.dart';
@@ -156,6 +157,10 @@ class EditorState extends State<Editor> {
   }();
   Tool get currentTool => _currentTool;
   set currentTool(Tool tool) {
+    if (tool.toolId != _currentTool.toolId &&
+        _currentTool != Tool.textEditing) {
+      _previousTool = _currentTool;
+    }
     _currentTool = tool;
     if (tool is! Eraser) _lastNonEraserTool = tool;
     stows.lastTool.value = tool.toolId;
@@ -174,6 +179,12 @@ class EditorState extends State<Editor> {
   /// The last non-Eraser [currentTool] value.
   late Tool _lastNonEraserTool = Pen.currentPen;
 
+  /// The tool that was used before [currentTool], excluding text editing.
+  /// Null if the tool hasn't been changed yet.
+  Tool? _previousTool;
+
+  StreamSubscription<ApplePencilEvent>? _applePencilSubscription;
+
   /// If the stylus button is pressed, or was pressed, during the current draw gesture.
   ///
   /// For now, this also includes when an [PointerDeviceKind.inverseStylus] is
@@ -187,6 +198,7 @@ class EditorState extends State<Editor> {
 
     _initAsync();
     _assignKeybindings();
+    _applePencilSubscription = ApplePencil.events.listen(_onApplePencilEvent);
 
     super.initState();
   }
@@ -515,6 +527,9 @@ class EditorState extends State<Editor> {
   /// Used to record a move in the history.
   Offset moveOffset = .zero;
 
+  /// Whether a draw gesture is in progress.
+  var _isDrawing = false;
+
   var isHovering = true;
   int? dragPageIndex;
   PointerDeviceKind? currentPointerKind;
@@ -562,6 +577,7 @@ class EditorState extends State<Editor> {
   static const changePageThreshold = 50.0;
 
   void onDrawStart(ScaleStartDetails details) {
+    _isDrawing = true;
     final page = coreInfo.pages[dragPageIndex!];
     final position = page.renderBox!.globalToLocal(details.focalPoint);
     history.canRedo = false;
@@ -759,6 +775,7 @@ class EditorState extends State<Editor> {
   }
 
   void onDrawEnd(ScaleEndDetails details) {
+    _isDrawing = false;
     if (dragPageIndex == null) {
       return;
     }
@@ -865,6 +882,43 @@ class EditorState extends State<Editor> {
       if (currentTool is Eraser) {
         currentTool = _lastNonEraserTool;
       }
+    }
+
+    if (mounted) setState(() {});
+  }
+
+  void _onApplePencilEvent(ApplePencilEvent event) {
+    if (!mounted || event.isIgnored) return;
+    if (!(ModalRoute.isCurrentOf(context) ?? true)) return;
+
+    switch (event.gesture) {
+      case .tap:
+        switchToPreviousTool();
+      case .squeeze:
+        break;
+    }
+  }
+
+  /// Switches between the current tool and the one used before it.
+  /// If there isn't one yet, switches between the pen and the eraser.
+  void switchToPreviousTool() {
+    if (coreInfo.readOnly) return;
+    if (_isDrawing || currentTool == Tool.textEditing) return;
+
+    setTool(
+      _previousTool ?? (currentTool is Eraser ? _lastNonEraserTool : Eraser()),
+    );
+  }
+
+  void setTool(Tool tool) {
+    currentTool = tool;
+
+    if (tool is Highlighter) {
+      Highlighter.currentHighlighter = tool;
+    } else if (tool is Pencil) {
+      Pencil.currentPencil = tool;
+    } else if (tool is Pen) {
+      Pen.currentPen = tool;
     }
 
     if (mounted) setState(() {});
@@ -1544,17 +1598,7 @@ class EditorState extends State<Editor> {
               tool = _lastNonEraserTool;
             }
 
-            currentTool = tool;
-
-            if (tool is Highlighter) {
-              Highlighter.currentHighlighter = tool;
-            } else if (tool is Pencil) {
-              Pencil.currentPencil = tool;
-            } else if (tool is Pen) {
-              Pen.currentPen = tool;
-            }
-
-            if (mounted) setState(() {});
+            setTool(tool);
           },
           currentTool: currentTool,
           duplicateSelection: () {
@@ -2149,6 +2193,7 @@ class EditorState extends State<Editor> {
     _delayedSaveTimer?.cancel();
     _watchServerTimer?.cancel();
     _lastSeenPointerCountTimer?.cancel();
+    _applePencilSubscription?.cancel();
 
     _removeKeybindings();
 
