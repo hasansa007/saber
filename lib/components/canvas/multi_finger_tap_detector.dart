@@ -7,12 +7,17 @@ class MultiFingerTapDetector extends StatefulWidget {
   const new({
     super.key,
     this.enabled = true,
+    this.ignoreTouchAt,
     required this.onTwoFingerTap,
     required this.onThreeFingerTap,
     required this.child,
   });
 
   final bool enabled;
+
+  /// Whether to ignore a finger that touches this global position.
+  final bool Function(Offset globalPosition)? ignoreTouchAt;
+
   final VoidCallback onTwoFingerTap;
   final VoidCallback onThreeFingerTap;
   final Widget child;
@@ -37,6 +42,7 @@ class _MultiFingerTapDetectorState extends State<MultiFingerTapDetector> {
 
   void _onPointerDown(PointerDownEvent event) {
     if (event.kind != .touch) return _onStylus(event);
+    if (widget.ignoreTouchAt?.call(event.position) ?? false) return;
 
     if (_fingers.isEmpty) {
       _maxFingers = 0;

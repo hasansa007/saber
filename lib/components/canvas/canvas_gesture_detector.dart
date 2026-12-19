@@ -33,6 +33,7 @@ class CanvasGestureDetector extends StatefulWidget {
     required this.onStylusButtonChanged,
     required this.undo,
     required this.redo,
+    this.ignoreTapAt,
     required this.pages,
     required this.initialPageIndex,
     required this.pageBuilder,
@@ -60,6 +61,9 @@ class CanvasGestureDetector extends StatefulWidget {
 
   final VoidCallback undo;
   final VoidCallback redo;
+
+  /// Whether to ignore a multi-finger tap at this global position.
+  final bool Function(Offset globalPosition)? ignoreTapAt;
 
   final List<EditorPage> pages;
   final int? initialPageIndex;
@@ -487,6 +491,7 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
           onPointerHover: _listenerPointerHoverEvent,
           child: MultiFingerTapDetector(
             enabled: ApplePencil.isSupported && !widget.isTextEditing(),
+            ignoreTouchAt: widget.ignoreTapAt,
             onTwoFingerTap: widget.undo,
             onThreeFingerTap: widget.redo,
             child: GestureDetector(

@@ -1062,6 +1062,12 @@ class Translations$editor$toolbar$en {
 	/// en: 'Toggle tool palette'
 	String get togglePalette => 'Toggle tool palette';
 
+	/// en: 'Ruler'
+	String get ruler => 'Ruler';
+
+	/// en: 'Protractor'
+	String get protractor => 'Protractor';
+
 	/// en: 'Toggle colors (Ctrl C)'
 	String get toggleColors => 'Toggle colors (Ctrl C)';
 
