@@ -3,12 +3,14 @@ import 'dart:collection';
 import 'dart:math';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:keybinder/keybinder.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/canvas/hud/canvas_hud.dart';
 import 'package:saber/components/canvas/interactive_canvas.dart';
+import 'package:saber/components/canvas/multi_finger_tap_detector.dart';
 import 'package:saber/data/editor/page.dart';
 import 'package:saber/data/extensions/change_notifier_extensions.dart';
 import 'package:saber/data/extensions/matrix4_extensions.dart';
@@ -483,46 +485,56 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
           onPointerMove: _listenerPointerEvent,
           onPointerUp: _listenerPointerUpEvent,
           onPointerHover: _listenerPointerHoverEvent,
-          child: GestureDetector(
-            child: LayoutBuilder(
-              builder: (BuildContext context, BoxConstraints containerBounds) {
-                this.containerBounds = containerBounds;
+          child: MultiFingerTapDetector(
+            enabled: defaultTargetPlatform == .iOS && !widget.isTextEditing(),
+            onTwoFingerTap: widget.undo,
+            onThreeFingerTap: widget.redo,
+            child: GestureDetector(
+              child: LayoutBuilder(
+                builder:
+                    (BuildContext context, BoxConstraints containerBounds) {
+                      this.containerBounds = containerBounds;
 
-                return InteractiveCanvasViewer.builder(
-                  minScale: zoomLockedValue ?? CanvasGestureDetector.kMinScale,
-                  maxScale: zoomLockedValue ?? CanvasGestureDetector.kMaxScale,
-                  panEnabled: !singleFingerPanLock,
-                  panAxis: axisAlignedPanLock ? .aligned : .free,
+                      return InteractiveCanvasViewer.builder(
+                        minScale:
+                            zoomLockedValue ?? CanvasGestureDetector.kMinScale,
+                        maxScale:
+                            zoomLockedValue ?? CanvasGestureDetector.kMaxScale,
+                        panEnabled: !singleFingerPanLock,
+                        panAxis: axisAlignedPanLock ? .aligned : .free,
 
-                  // Smoother scrolling fling gesture than the default
-                  interactionEndFrictionCoefficient: 0.1,
+                        // Smoother scrolling fling gesture than the default
+                        interactionEndFrictionCoefficient: 0.1,
 
-                  // we need a non-zero boundary margin so we can zoom out
-                  // past the size of the page (for minScale < 1)
-                  boundaryMargin: .symmetric(
-                    vertical: 0,
-                    horizontal: screenSize.width * 2,
-                  ),
+                        // we need a non-zero boundary margin so we can zoom out
+                        // past the size of the page (for minScale < 1)
+                        boundaryMargin: .symmetric(
+                          vertical: 0,
+                          horizontal: screenSize.width * 2,
+                        ),
 
-                  transformationController: widget._transformationController,
+                        transformationController:
+                            widget._transformationController,
 
-                  isDrawGesture: widget.isDrawGesture,
-                  onInteractionEnd: widget.onInteractionEnd,
-                  onDrawStart: widget.onDrawStart,
-                  onDrawUpdate: widget.onDrawUpdate,
-                  onDrawEnd: widget.onDrawEnd,
+                        isDrawGesture: widget.isDrawGesture,
+                        onInteractionEnd: widget.onInteractionEnd,
+                        onDrawStart: widget.onDrawStart,
+                        onDrawUpdate: widget.onDrawUpdate,
+                        onDrawEnd: widget.onDrawEnd,
 
-                  builder: (BuildContext context, Quad viewport) {
-                    return _PagesBuilder(
-                      pages: widget.pages,
-                      pageBuilder: widget.pageBuilder,
-                      placeholderPageBuilder: widget.placeholderPageBuilder,
-                      boundingBox: _axisAlignedBoundingBox(viewport),
-                      containerWidth: containerBounds.maxWidth,
-                    );
-                  },
-                );
-              },
+                        builder: (BuildContext context, Quad viewport) {
+                          return _PagesBuilder(
+                            pages: widget.pages,
+                            pageBuilder: widget.pageBuilder,
+                            placeholderPageBuilder:
+                                widget.placeholderPageBuilder,
+                            boundingBox: _axisAlignedBoundingBox(viewport),
+                            containerWidth: containerBounds.maxWidth,
+                          );
+                        },
+                      );
+                    },
+              ),
             ),
           ),
         ),
