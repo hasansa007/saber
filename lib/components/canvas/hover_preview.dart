@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:saber/data/apple_pencil.dart';
 import 'package:saber/data/extensions/color_extensions.dart';
 import 'package:saber/data/tools/_tool.dart';
 import 'package:saber/data/tools/eraser.dart';
@@ -49,7 +50,7 @@ class HoverPreviewState extends State<HoverPreview> {
 
   @override
   Widget build(BuildContext context) {
-    if (defaultTargetPlatform != .iOS) return widget.child;
+    if (!ApplePencil.isSupported) return widget.child;
 
     return Stack(
       fit: .expand,

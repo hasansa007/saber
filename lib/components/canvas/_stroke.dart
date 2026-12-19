@@ -8,6 +8,7 @@ import 'package:one_dollar_unistroke_recognizer/one_dollar_unistroke_recognizer.
 import 'package:perfect_freehand/perfect_freehand.dart';
 import 'package:saber/components/canvas/_circle_stroke.dart';
 import 'package:saber/components/canvas/_rectangle_stroke.dart';
+import 'package:saber/data/editor/shape_recognizer.dart';
 import 'package:saber/data/extensions/list_extensions.dart';
 import 'package:saber/data/extensions/point_extensions.dart';
 import 'package:sbn/has_size.dart';
@@ -340,6 +341,70 @@ class Stroke {
     final sqrLength = points.first.distanceSquaredTo(points.last);
     final sqrMinLength = minLength * minLength * options.size * options.size;
     return sqrLength >= sqrMinLength;
+  }
+
+  PointVector get firstPoint => points.first;
+
+  /// Replaces the points in this stroke with a line,
+  /// which is snapped to the horizontal or vertical axis if it's close enough.
+  void setLine(PointVector start, PointVector end) {
+    (start, end) = snapLine(start, end);
+    points
+      ..clear()
+      ..addAll([start, end, end]);
+    markPolygonNeedsUpdating();
+  }
+
+  /// Returns a new stroke with the shape that this stroke looks like,
+  /// or null if it doesn't look like one. See [ShapeRecognizer].
+  ///
+  /// Unlike the shape pen's strokes, this is made of points
+  /// so it can be drawn with any pen.
+  (Stroke, {bool isLine})? snapToShape() {
+    final shape = ShapeRecognizer.recognize(points);
+    if (shape == null) return null;
+
+    final pressure = pressureEnabled
+        ? points.map((point) => point.pressure ?? 0.5).average
+        : null;
+    final shapePoints = [
+      for (final point in shape.points)
+        PointVector(point.dx, point.dy, pressure),
+    ];
+    final stroke = Stroke(
+      color: color,
+      pressureEnabled: pressureEnabled,
+      options: options.copyWith(
+        smoothing: 0,
+        streamline: 0,
+        simulatePressure: false,
+        start: StrokeEndOptions.start(),
+        end: StrokeEndOptions.end(),
+        isComplete: true,
+      ),
+      pageIndex: pageIndex,
+      page: page,
+      toolId: toolId,
+    );
+    if (shape.isLine) {
+      stroke.setLine(shapePoints.first, shapePoints.last);
+    } else if (shapePoints.length > 12) {
+      // Already has enough points, e.g. a circle
+      stroke.points.addAll(shapePoints);
+    } else {
+      // The outline is pinched if there are only points at the corners
+      final spacing = max(options.size, 5.0);
+      stroke.points.add(shapePoints.first);
+      for (int i = 1; i < shapePoints.length; ++i) {
+        final start = shapePoints[i - 1], end = shapePoints[i];
+        // A multiple of every quality's N, so skipPoints keeps the corners
+        final steps = 12 * max(1, (end - start).distance / spacing / 12).ceil();
+        for (int step = 1; step <= steps; ++step) {
+          stroke.points.add(start.lerp(step / steps, end));
+        }
+      }
+    }
+    return (stroke, isLine: shape.isLine);
   }
 
   /// Replaces the points in this stroke with a straight line.

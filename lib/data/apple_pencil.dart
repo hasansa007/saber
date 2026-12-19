@@ -30,7 +30,8 @@ abstract final class ApplePencil {
   @visibleForTesting
   static const channel = MethodChannel('saber/pencil');
 
-  static bool get _isSupported =>
+  /// Whether this is an iPad or iPhone app, i.e. not the web app.
+  static bool get isSupported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
   static final _controller = StreamController<ApplePencilEvent>.broadcast(
@@ -42,13 +43,13 @@ abstract final class ApplePencil {
   static Stream<ApplePencilEvent> get events => _controller.stream;
 
   static void _attach() {
-    if (!_isSupported) return;
+    if (!isSupported) return;
     channel.setMethodCallHandler(_onMethodCall);
     _invoke('attach');
   }
 
   static void _detach() {
-    if (!_isSupported) return;
+    if (!isSupported) return;
     channel.setMethodCallHandler(null);
     _invoke('detach');
   }
@@ -56,7 +57,7 @@ abstract final class ApplePencil {
   /// Plays a haptic in the Apple Pencil Pro.
   /// [location] is in global logical pixels.
   static void playHaptic(ApplePencilHaptic haptic, Offset location) {
-    if (!_isSupported) return;
+    if (!isSupported) return;
     _invoke('haptic', {
       'type': haptic.name,
       'x': location.dx,
