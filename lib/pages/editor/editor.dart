@@ -1765,14 +1765,16 @@ class EditorState extends State<Editor> {
             (!DynamicMaterialApp.isFullscreen ||
                 stows.editorToolbarShowInFullscreen.value))
           Positioned.fill(
-            child: FloatingPalette(
-              currentTool: currentTool,
-              setTool: setTool,
-              setColor: setColor,
-              undo: undo,
-              isUndoPossible: history.canUndo,
-              redo: redo,
-              isRedoPossible: history.canRedo,
+            child: _hideBehindPencilPalette(
+              FloatingPalette(
+                currentTool: currentTool,
+                setTool: setTool,
+                setColor: setColor,
+                undo: undo,
+                isUndoPossible: history.canUndo,
+                redo: redo,
+                isRedoPossible: history.canRedo,
+              ),
             ),
           ),
       ],
@@ -1895,7 +1897,7 @@ class EditorState extends State<Editor> {
       body = Row(
         textDirection: editorToolbarAlignment == .left ? .ltr : .rtl,
         children: [
-          toolbar,
+          _hideBehindPencilPalette(toolbar),
           Expanded(
             child: Column(
               children: [
@@ -1924,7 +1926,7 @@ class EditorState extends State<Editor> {
               child: canvas,
             ),
           ),
-          toolbar,
+          _hideBehindPencilPalette(toolbar),
           readonlyBanner,
         ],
       );
@@ -2047,6 +2049,15 @@ class EditorState extends State<Editor> {
                   isUndoPossible: history.canUndo,
                   redo: redo,
                   isRedoPossible: history.canRedo,
+                  textEditing: currentTool == Tool.textEditing,
+                  toggleTextEditing: () {
+                    _closePencilPalette();
+                    toggleTextEditing();
+                  },
+                  pickPhoto: () {
+                    _closePencilPalette();
+                    _pickPhotos();
+                  },
                 ),
               ),
           ],
@@ -2063,6 +2074,20 @@ class EditorState extends State<Editor> {
                 child: const Icon(Icons.fullscreen_exit),
               )
             : null,
+      ),
+    );
+  }
+
+  /// Hides [menu] while the pencil palette is open, so only one is shown.
+  /// It keeps its space, so that the page doesn't move under the pencil.
+  Widget _hideBehindPencilPalette(Widget menu) {
+    final isHidden = _pencilPaletteLocation != null;
+    return IgnorePointer(
+      ignoring: isHidden,
+      child: AnimatedOpacity(
+        opacity: isHidden ? 0 : 1,
+        duration: const Duration(milliseconds: 150),
+        child: menu,
       ),
     );
   }
