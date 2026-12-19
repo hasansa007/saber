@@ -77,8 +77,17 @@ import workmanager_apple
     NSLog("Saber Apple Pencil gestures: registered")
   }
 
+  /// Only called before iOS 17.5.
   func pencilInteractionDidTap(_ interaction: UIPencilInteraction) {
-    sendPencilDoubleTap()
+    sendPencilDoubleTap(at: nil)
+  }
+
+  @available(iOS 17.5, *)
+  func pencilInteraction(
+    _ interaction: UIPencilInteraction,
+    didReceiveTap tap: UIPencilInteraction.Tap
+  ) {
+    sendPencilDoubleTap(at: tap.hoverPose?.location)
   }
 
   @available(iOS 17.5, *)
@@ -90,10 +99,20 @@ import workmanager_apple
       return
     }
 
-    pencilGestureChannel?.invokeMethod("applePencilSqueeze", arguments: nil)
+    pencilGestureChannel?.invokeMethod(
+      "applePencilSqueeze",
+      arguments: locationArguments(squeeze.hoverPose?.location)
+    )
   }
 
-  private func sendPencilDoubleTap() {
-    pencilGestureChannel?.invokeMethod("applePencilDoubleTap", arguments: nil)
+  private func sendPencilDoubleTap(at location: CGPoint?) {
+    pencilGestureChannel?.invokeMethod(
+      "applePencilDoubleTap",
+      arguments: locationArguments(location)
+    )
+  }
+
+  private func locationArguments(_ location: CGPoint?) -> [Double]? {
+    location.map { [Double($0.x), Double($0.y)] }
   }
 }

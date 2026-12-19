@@ -25,7 +25,16 @@ class ApplePencilGestureDispatcher {
   /// Broadcast stream of Apple Pencil gestures received from iOS.
   Stream<ApplePencilGestureType> get gestures => _gestures.stream;
 
+  /// Where the pencil was hovering during the last gesture, in global logical
+  /// pixels. Null if it was out of range, or the iPad doesn't support hover.
+  Offset? get lastLocation => _lastLocation;
+  Offset? _lastLocation;
+
   Future<void> _handleMethodCall(MethodCall call) async {
+    _lastLocation = switch (call.arguments) {
+      [final double x, final double y] => Offset(x, y),
+      _ => null,
+    };
     switch (call.method) {
       case 'applePencilDoubleTap':
         _gestures.add(ApplePencilGestureType.doubleTap);
