@@ -311,6 +311,7 @@ class Translations$editor$en {
 	late final Translations$editor$imageOptions$en imageOptions = Translations$editor$imageOptions$en.internal(_root);
 	late final Translations$editor$selectionBar$en selectionBar = Translations$editor$selectionBar$en.internal(_root);
 	late final Translations$editor$menu$en menu = Translations$editor$menu$en.internal(_root);
+	late final Translations$editor$photoSource$en photoSource = Translations$editor$photoSource$en.internal(_root);
 	late final Translations$editor$photoPdfError$en photoPdfError = Translations$editor$photoPdfError$en.internal(_root);
 	late final Translations$editor$readOnlyBanner$en readOnlyBanner = Translations$editor$readOnlyBanner$en.internal(_root);
 	late final Translations$editor$versionTooNew$en versionTooNew = Translations$editor$versionTooNew$en.internal(_root);
@@ -1322,6 +1323,24 @@ class Translations$editor$menu$en {
 
 	late final Translations$editor$menu$boxFits$en boxFits = Translations$editor$menu$boxFits$en.internal(_root);
 	late final Translations$editor$menu$bgPatterns$en bgPatterns = Translations$editor$menu$bgPatterns$en.internal(_root);
+}
+
+// Path: editor.photoSource
+class Translations$editor$photoSource$en {
+	Translations$editor$photoSource$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Take photo'
+	String get takePhoto => 'Take photo';
+
+	/// en: 'Choose images'
+	String get chooseImages => 'Choose images';
+
+	/// en: 'Saber can't use the camera. You can allow it in the Settings app.'
+	String get cameraUnavailable => 'Saber can\'t use the camera. You can allow it in the Settings app.';
 }
 
 // Path: editor.photoPdfError

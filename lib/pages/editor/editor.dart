@@ -35,6 +35,7 @@ import 'package:saber/components/toolbar/editor_bottom_sheet.dart';
 import 'package:saber/components/toolbar/editor_page_manager.dart';
 import 'package:saber/components/toolbar/floating_palette.dart';
 import 'package:saber/components/toolbar/pencil_palette.dart';
+import 'package:saber/components/toolbar/photo_source_sheet.dart';
 import 'package:saber/components/toolbar/toolbar.dart';
 import 'package:saber/data/apple_pencil.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
@@ -1396,8 +1397,8 @@ class EditorState extends State<Editor> {
 
     final currentPageIndex = this.currentPageIndex;
 
-    photoInfos ??= await _pickPhotosWithFilePicker();
-    if (photoInfos.isEmpty) return 0;
+    photoInfos ??= await _pickPhotosFromSource();
+    if (photoInfos.isEmpty || !mounted) return 0;
 
     /// Some Android platforms allow selecting a pdf here.
     /// Tell user to use the Import PDF function instead.
@@ -1468,6 +1469,36 @@ class EditorState extends State<Editor> {
     }
 
     return images.length;
+  }
+
+  /// Lets the user choose between the camera and their files,
+  /// if the camera is supported.
+  Future<List<_PhotoInfo>> _pickPhotosFromSource() async {
+    if (!PhotoSourceSheet.isCameraSupported) return _pickPhotosWithFilePicker();
+    switch (await PhotoSourceSheet.show(context)) {
+      case .camera:
+        return _takePhoto();
+      case .files:
+        return _pickPhotosWithFilePicker();
+      case null:
+        return const [];
+    }
+  }
+
+  Future<List<_PhotoInfo>> _takePhoto() async {
+    try {
+      final photo = await PhotoSourceSheet.takePhoto();
+      if (photo == null) return const [];
+      return [_PhotoInfo(await photo.readAsBytes(), p.extension(photo.path))];
+    } on PlatformException catch (e) {
+      log.warning('Failed to take a photo', e);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(t.editor.photoSource.cameraUnavailable)),
+        );
+      }
+      return const [];
+    }
   }
 
   Future<List<_PhotoInfo>> _pickPhotosWithFilePicker() async {
