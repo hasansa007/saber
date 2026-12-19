@@ -26,5 +26,8 @@ import workmanager_apple
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     AppDelegate.registerPlugins(with: engineBridge.pluginRegistry)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PencilInteractionPlugin") {
+      PencilInteractionPlugin.register(with: registrar)
+    }
   }
 }
