@@ -1,6 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:saber/components/toolbar/color_option.dart';
+import 'package:saber/components/toolbar/pencil_palette.dart';
+import 'package:saber/components/toolbar/size_picker.dart';
 import 'package:saber/data/apple_pencil.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/flavor_config.dart';
@@ -71,6 +74,65 @@ void main() {
       expect(state.currentTool, Pen.currentPen);
     }, variant: iOS);
 
+    testWidgets('squeeze toggles the palette', (tester) async {
+      await tester._pumpEditor();
+      await tester._pencil('squeeze', location: const Offset(400, 300));
+      expect(find.byType(PencilPalette), findsOneWidget);
+      expect(calls, ['attach', 'haptic']);
+      await tester._pencil('squeeze');
+      expect(find.byType(PencilPalette), findsNothing);
+    }, variant: iOS);
+
+    testWidgets('palette stays on screen', (tester) async {
+      await tester._pumpEditor();
+      final editor = tester.getRect(find.byType(Editor));
+      for (final location in [
+        editor.topLeft,
+        editor.topRight,
+        editor.bottomLeft,
+        editor.bottomRight,
+      ]) {
+        await tester._pencil('squeeze', location: location);
+        final palette = tester.getRect(
+          find.descendant(
+            of: find.byType(PencilPalette),
+            matching: find.byType(TapRegion),
+          ),
+        );
+        expect(editor.intersect(palette), palette);
+        await tester._pencil('squeeze');
+      }
+    }, variant: iOS);
+
+    testWidgets('palette changes the tool and color', (tester) async {
+      final state = await tester._pumpEditor();
+      state.setTool(Eraser());
+      await tester._pencil('squeeze');
+
+      Finder inPalette(Finder finder) =>
+          find.descendant(of: find.byType(PencilPalette), matching: finder);
+
+      expect(inPalette(find.byType(SizePicker)), findsNothing);
+      await tester.tap(inPalette(find.byTooltip(Pen.currentPen.name)));
+      await tester.pump();
+      expect(state.currentTool, Pen.currentPen);
+      expect(inPalette(find.byType(SizePicker)), findsOneWidget);
+
+      final color = PencilPalette.colors[2];
+      await tester.tap(inPalette(find.byType(ColorOption)).at(2));
+      await tester.pump();
+      expect(Pen.currentPen.color.toARGB32(), color.toARGB32());
+      expect(find.byType(PencilPalette), findsOneWidget);
+    }, variant: iOS);
+
+    testWidgets('touching outside closes the palette', (tester) async {
+      await tester._pumpEditor();
+      await tester._pencil('squeeze', location: const Offset(400, 100));
+      await tester.tapAt(const Offset(20, 400));
+      await tester.pump();
+      expect(find.byType(PencilPalette), findsNothing);
+    }, variant: iOS);
+
     testWidgets('double-tap does nothing while typing', (tester) async {
       final state = await tester._pumpEditor();
       state.currentTool = Tool.textEditing;
@@ -89,11 +151,18 @@ extension on WidgetTester {
     return editorState;
   }
 
-  Future<void> _pencil(String gesture, {bool isIgnored = false}) async {
+  Future<void> _pencil(
+    String gesture, {
+    bool isIgnored = false,
+    Offset? location,
+  }) async {
     await binding.defaultBinaryMessenger.handlePlatformMessage(
       ApplePencil.channel.name,
       ApplePencil.channel.codec.encodeMethodCall(
-        MethodCall(gesture, {'isIgnored': isIgnored}),
+        MethodCall(gesture, {
+          'isIgnored': isIgnored,
+          if (location != null) ...{'x': location.dx, 'y': location.dy},
+        }),
       ),
       null,
     );
