@@ -458,6 +458,11 @@ class _SettingsPageState extends State<SettingsPage> {
                   pref: stows.editorToolbarShowInFullscreen,
                 ),
                 SettingsSwitch(
+                  title: t.settings.prefLabels.editorFloatingPalette,
+                  icon: cupertino ? CupertinoIcons.pencil_outline : Icons.draw,
+                  pref: stows.editorFloatingPalette,
+                ),
+                SettingsSwitch(
                   title: t.settings.prefLabels.editorAutoInvert,
                   iconBuilder: (b) {
                     return b ? Icons.invert_colors_on : Icons.invert_colors_off;

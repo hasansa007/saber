@@ -683,6 +683,9 @@ class Translations$settings$prefLabels$en {
 	/// en: 'Show the toolbar in fullscreen mode'
 	String get editorToolbarShowInFullscreen => 'Show the toolbar in fullscreen mode';
 
+	/// en: 'Floating tool palette'
+	String get editorFloatingPalette => 'Floating tool palette';
+
 	/// en: 'Invert notes in dark mode'
 	String get editorAutoInvert => 'Invert notes in dark mode';
 
@@ -1055,6 +1058,9 @@ class Translations$editor$toolbar$en {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// en: 'Toggle tool palette'
+	String get togglePalette => 'Toggle tool palette';
 
 	/// en: 'Toggle colors (Ctrl C)'
 	String get toggleColors => 'Toggle colors (Ctrl C)';

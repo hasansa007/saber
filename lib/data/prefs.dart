@@ -136,6 +136,23 @@ class Stows {
     true,
     volatile: !_isOnMainIsolate,
   );
+
+  /// Whether to show a floating palette instead of the toolbar.
+  final editorFloatingPalette = PlainStow(
+    'editorFloatingPalette',
+    false,
+    volatile: !_isOnMainIsolate,
+  );
+  final floatingPaletteX = PlainStow(
+    'floatingPaletteX',
+    0.0,
+    volatile: !_isOnMainIsolate,
+  );
+  final floatingPaletteY = PlainStow(
+    'floatingPaletteY',
+    1.0,
+    volatile: !_isOnMainIsolate,
+  );
   final editorFingerDrawing = PlainStow(
     'editorFingerDrawing',
     true,
