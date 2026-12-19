@@ -42,7 +42,6 @@ import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/editor/editor_exporter.dart';
 import 'package:saber/data/editor/editor_history.dart';
 import 'package:saber/data/editor/page.dart';
-import 'package:saber/data/editor/shape_snapper.dart';
 import 'package:saber/data/extensions/change_notifier_extensions.dart';
 import 'package:saber/data/extensions/matrix4_extensions.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
@@ -556,24 +555,9 @@ class EditorState extends State<Editor> {
   /// Used to record a move in the history.
   Offset moveOffset = .zero;
 
-  /// The position of the previous draw gesture event on the screen.
-  Offset _lastFocalPoint = .zero;
-
   final _ruler = RulerController();
   @visibleForTesting
   RulerController get ruler => _ruler;
-
-  late final _shapeSnapper = ShapeSnapper(
-    onSnap: () {
-      if (!mounted) return;
-      ApplePencil.playHaptic(.pathCompleted, _lastFocalPoint);
-      setState(() {});
-    },
-  );
-
-  /// Whether the current stroke can snap to a shape.
-  /// Only for the pencil, so that drawing with a finger is unchanged.
-  var _canSnapToShape = false;
 
   /// Whether a draw gesture is in progress.
   var _isDrawing = false;
@@ -633,19 +617,7 @@ class EditorState extends State<Editor> {
     );
     history.canRedo = false;
 
-    _shapeSnapper.cancel();
-    _canSnapToShape =
-        ApplePencil.isSupported &&
-        (currentPointerKind == .stylus ||
-            currentPointerKind == .invertedStylus) &&
-        currentTool is Pen &&
-        currentTool is! ShapePen;
     if (currentTool is Pen) {
-      if (_canSnapToShape) {
-        _shapeSnapper.onDragStart(position);
-        // The stroke is already as straight as the ruler
-        if (_ruler.isGuiding) _shapeSnapper.cancel();
-      }
       (currentTool as Pen).onDragStart(
         position,
         page,
@@ -675,7 +647,6 @@ class EditorState extends State<Editor> {
     }
 
     previousPosition = position;
-    _lastFocalPoint = details.focalPoint;
     moveOffset = .zero;
 
     if (currentTool is! Select) {
@@ -697,11 +668,7 @@ class EditorState extends State<Editor> {
     Offset offset = position - previousPosition;
 
     if (currentTool is Pen) {
-      if (!_canSnapToShape ||
-          _ruler.isGuiding ||
-          !_shapeSnapper.onDragUpdate(position)) {
-        (currentTool as Pen).onDragUpdate(position, currentPressure);
-      }
+      (currentTool as Pen).onDragUpdate(position, currentPressure);
       page.redrawStrokes();
     } else if (currentTool is Eraser) {
       for (final stroke in (currentTool as Eraser).checkForOverlappingStrokes(
@@ -771,7 +738,6 @@ class EditorState extends State<Editor> {
       page.redrawStrokes();
     }
     previousPosition = position;
-    _lastFocalPoint = details.focalPoint;
     moveOffset += offset;
   }
 
@@ -847,7 +813,6 @@ class EditorState extends State<Editor> {
 
   void onDrawEnd(ScaleEndDetails details) {
     _isDrawing = false;
-    _shapeSnapper.cancel();
     if (dragPageIndex == null) {
       return;
     }
@@ -861,7 +826,6 @@ class EditorState extends State<Editor> {
 
         if (stows.autoStraightenLines.value &&
             currentTool is! ShapePen &&
-            !(_canSnapToShape && _shapeSnapper.hasSnapped) &&
             !_ruler.isGuiding &&
             newStroke.isStraightLine()) {
           newStroke.convertToLine();
@@ -2525,7 +2489,6 @@ class EditorState extends State<Editor> {
     _watchServerTimer?.cancel();
     _lastSeenPointerCountTimer?.cancel();
     _applePencilSubscription?.cancel();
-    _shapeSnapper.cancel();
     _ruler.dispose();
 
     _removeKeybindings();

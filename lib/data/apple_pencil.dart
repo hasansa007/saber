@@ -6,7 +6,7 @@ import 'package:logging/logging.dart';
 
 enum ApplePencilGesture { tap, squeeze }
 
-enum ApplePencilHaptic { alignment, pathCompleted }
+enum ApplePencilHaptic { alignment }
 
 class ApplePencilEvent {
   const new(this.gesture, {this.isIgnored = false, this.location});
