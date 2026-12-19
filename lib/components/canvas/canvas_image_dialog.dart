@@ -1,8 +1,9 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/components/theming/adaptive_icon.dart';
 import 'package:saber/components/theming/adaptive_switch.dart';
@@ -12,7 +13,7 @@ import 'package:saber/data/prefs.dart';
 import 'package:saber/i18n/strings.g.dart';
 
 class CanvasImageDialog extends StatefulWidget {
-  const CanvasImageDialog({
+  const new({
     super.key,
     required this.filePath,
     required this.image,
@@ -69,7 +70,7 @@ class _CanvasImageDialogState extends State<CanvasImageDialog> {
           );
           final imageFileName =
               'image$filePathSanitized${widget.image.id}${widget.image.extension}';
-          final List<int> bytes;
+          final Uint8List bytes;
           switch (widget.image) {
             case final PdfEditorImage image:
               bytes =
@@ -168,13 +169,7 @@ class _CanvasImageDialogState extends State<CanvasImageDialog> {
 }
 
 class _CanvasImageDialogItem extends StatelessWidget {
-  const _CanvasImageDialogItem({
-    // ignore: unused_element_parameter
-    super.key,
-    required this.onTap,
-    required this.title,
-    required this.child,
-  });
+  const new({required this.onTap, required this.title, required this.child});
 
   final VoidCallback? onTap;
   final String title;

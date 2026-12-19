@@ -234,6 +234,7 @@ profile:
   title: My profile
   logout: Log out
   quotaUsage: You're using $used of $total ($percent%)
+  quotaUsageUncapped: You're using $used
   connectedTo: Connected to
   quickLinks:
     serverHomepage: Server homepage
@@ -357,6 +358,9 @@ editor:
       staffs: Staffs
       tablature: Tablature
       cornell: Cornell
+  photoPdfError:
+    title: Error
+    message: "PDF files cannot be added as image. Use \"@:editor.menu.import > PDF\" for that."
   readOnlyBanner:
     title: Read-only mode
     watchingServer: You are currently watching for updates on the server. Editing is disabled in this mode.
@@ -366,7 +370,7 @@ editor:
     subtitle: Editing this note may result in some information being lost. Do you want to ignore this and edit it anyway?
     allowEditing: Allow editing
   quill:
-    typeSomething: Type something here...
+    typeSomething: Type something here…
   hud:
     unlockZoom: Unlock zoom
     lockZoom: Lock zoom
@@ -376,4 +380,4 @@ editor:
     lockAxisAlignedPan: Lock panning to horizontal or vertical
   pages: Pages
   untitled: Untitled
-  needsToSaveBeforeExiting: Saving your changes... You can safely exit the editor when it's done
+  needsToSaveBeforeExiting: Saving your changes… You can safely exit the editor when it's done

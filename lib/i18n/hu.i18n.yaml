@@ -253,6 +253,7 @@ profile:
       Koppintson a fenti „@:profile.quickLinks.deleteAccount” gombra, és szükség esetén jelentkezzen be.
       Ha a hivatalos Saber szervert használja, a fiókja 1 hetes türelmi idő után törlésre kerül. Ebben az időszakban a törlés visszavonásához vegye fel a kapcsolatot a következő e-mail címen: adilhanney@disroot.org.
       Ha harmadik féltől származó szervert használ, előfordulhat, hogy nincs lehetőség a fiók törlésére: további információért tekintse meg a szerver adatvédelmi szabályzatát.
+  quotaUsageUncapped(OUTDATED): Használod a $used-t
 appInfo:
   licenseNotice: |-
     Saber Copyright © 2022-$buildYear Adil Hanney
@@ -354,6 +355,9 @@ editor:
       staffs: Ötvonalas kottavonal
       tablature: Tabulatúra
       cornell: Cornell
+  photoPdfError:
+    title(OUTDATED): Hiba
+    message(OUTDATED): "A PDF fájlokat nem lehet képként hozzáadni. Ehhez használja az \"@:editor.menu.import > PDF\"-t."
   readOnlyBanner:
     title: Csak olvasható mód
     watchingServer: Jelenleg a szerver frissítéseit figyeli. Ebben a módban a szerkesztés le van tiltva.
@@ -363,7 +367,7 @@ editor:
     subtitle: A jegyzet szerkesztése bizonyos információk elvesztését eredményezheti. Szeretné ezt figyelmen kívül hagyni, és mégis szerkeszteni?
     allowEditing: Szerkesztés engedélyezése
   quill:
-    typeSomething: Gépeljen ide valamit...
+    typeSomething: Gépeljen ide valamit…
   hud:
     unlockZoom: Nagyítás feloldása
     lockZoom: Nagyítás rögzítése
@@ -373,4 +377,4 @@ editor:
     lockAxisAlignedPan: Pásztázás rögzítése vízszintes vagy függőleges irányban
   pages: Oldalak
   untitled: Névtelen
-  needsToSaveBeforeExiting: A módosítások mentése folyamatban... A szerkesztőt biztonságosan bezárhatja, ha elkészült
+  needsToSaveBeforeExiting: A módosítások mentése folyamatban… A szerkesztőt biztonságosan bezárhatja, ha elkészült

@@ -2,8 +2,8 @@ import 'dart:math';
 
 import 'package:collection/collection.dart';
 import 'package:fixnum/fixnum.dart';
-import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:one_dollar_unistroke_recognizer/one_dollar_unistroke_recognizer.dart';
 import 'package:perfect_freehand/perfect_freehand.dart';
 import 'package:saber/components/canvas/_circle_stroke.dart';
@@ -62,7 +62,7 @@ class Stroke {
     _highQualityPath = null;
   }
 
-  Stroke({
+  new({
     required this.color,
     required this.pressureEnabled,
     required this.options,
@@ -71,7 +71,7 @@ class Stroke {
     required this.toolId,
   });
 
-  factory Stroke.fromJson(
+  factory fromJson(
     Map<String, dynamic> json, {
     required int fileVersion,
     required int pageIndex,
@@ -229,14 +229,13 @@ class Stroke {
 
     final polygon = getStroke(
       skipPoints(points, quality.N),
-      options: switch (quality) {
-        .low => options.copyWith(
-          simulatePressure: false,
-          smoothing: 0,
-          streamline: 0,
-        ),
-        .high => options,
-      },
+      options: quality.isLowQuality
+          ? options.copyWith(
+              simulatePressure: false,
+              smoothing: 0,
+              streamline: 0,
+            )
+          : options,
       rememberSimulatedPressure: rememberSimulatedPressure,
     );
 
@@ -411,12 +410,15 @@ class Stroke {
   )..points.addAll(points);
 }
 
-enum StrokeQuality {
-  low(4),
-  high(1);
-
-  const StrokeQuality(this.N);
+class StrokeQuality {
+  @visibleForTesting
+  const new(this.N);
 
   /// We use every Nth point for this quality level.
   final int N;
+
+  static const low = StrokeQuality(4);
+  static const high = StrokeQuality(1);
+
+  bool get isLowQuality => N > 1;
 }

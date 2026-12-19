@@ -16,7 +16,7 @@ class TranslationsJa extends Translations with BaseTranslations<AppLocale, Trans
 	/// Constructing via the enum [AppLocale.build] is preferred.
 	TranslationsJa({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<AppLocale, Translations>? meta})
 		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
-		  $meta = meta ?? TranslationMetadata(
+		  _meta = meta ?? TranslationMetadata(
 		    locale: AppLocale.ja,
 		    overrides: overrides ?? {},
 		    cardinalResolver: cardinalResolver,
@@ -25,7 +25,8 @@ class TranslationsJa extends Translations with BaseTranslations<AppLocale, Trans
 		  super(cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver);
 
 	/// Metadata for the translations of <ja>.
-	@override final TranslationMetadata<AppLocale, Translations> $meta;
+	final TranslationMetadata<AppLocale, Translations> _meta;
+	@override TranslationMetadata<AppLocale, Translations> get $meta => _meta;
 
 	late final TranslationsJa _root = this; // ignore: unused_field
 
@@ -180,6 +181,7 @@ class _Translations$profile$ja extends Translations$profile$en {
 		_Translations$profile$faq$2$ja._(_root),
 		_Translations$profile$faq$3$ja._(_root),
 	];
+	@override String quotaUsageUncapped({required Object used}) => '${used} を使用しています';
 }
 
 // Path: appInfo
@@ -223,13 +225,14 @@ class _Translations$editor$ja extends Translations$editor$en {
 	@override late final _Translations$editor$imageOptions$ja imageOptions = _Translations$editor$imageOptions$ja._(_root);
 	@override late final _Translations$editor$selectionBar$ja selectionBar = _Translations$editor$selectionBar$ja._(_root);
 	@override late final _Translations$editor$menu$ja menu = _Translations$editor$menu$ja._(_root);
+	@override late final _Translations$editor$photoPdfError$ja photoPdfError = _Translations$editor$photoPdfError$ja._(_root);
 	@override late final _Translations$editor$readOnlyBanner$ja readOnlyBanner = _Translations$editor$readOnlyBanner$ja._(_root);
 	@override late final _Translations$editor$versionTooNew$ja versionTooNew = _Translations$editor$versionTooNew$ja._(_root);
 	@override late final _Translations$editor$quill$ja quill = _Translations$editor$quill$ja._(_root);
 	@override late final _Translations$editor$hud$ja hud = _Translations$editor$hud$ja._(_root);
 	@override String get pages => 'ページ';
 	@override String get untitled => '無題';
-	@override String get needsToSaveBeforeExiting => '変更を保存する... 編集が終わったら、エディターを安全に終了することができます。';
+	@override String get needsToSaveBeforeExiting => '変更を保存する… 編集が終わったら、エディターを安全に終了することができます。';
 }
 
 // Path: home.tabs
@@ -793,6 +796,17 @@ class _Translations$editor$menu$ja extends Translations$editor$menu$en {
 	@override String get backgroundImageFit => '背景画像';
 }
 
+// Path: editor.photoPdfError
+class _Translations$editor$photoPdfError$ja extends Translations$editor$photoPdfError$en {
+	_Translations$editor$photoPdfError$ja._(TranslationsJa root) : this._root = root, super.internal(root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'エラー';
+	@override String get message => 'PDFファイルは画像として追加できません。その場合は「${_root.editor.menu.import} > PDF」を使用してください。';
+}
+
 // Path: editor.readOnlyBanner
 class _Translations$editor$readOnlyBanner$ja extends Translations$editor$readOnlyBanner$en {
 	_Translations$editor$readOnlyBanner$ja._(TranslationsJa root) : this._root = root, super.internal(root);
@@ -824,7 +838,7 @@ class _Translations$editor$quill$ja extends Translations$editor$quill$en {
 	final TranslationsJa _root; // ignore: unused_field
 
 	// Translations
-	@override String get typeSomething => 'ここに何かを入力してください...';
+	@override String get typeSomething => 'ここに何かを入力してください…';
 }
 
 // Path: editor.hud

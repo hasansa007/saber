@@ -3,8 +3,8 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' show FragmentShader;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/canvas/_asset_cache.dart';
 import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
@@ -20,6 +20,16 @@ class EditorPage extends ChangeNotifier implements HasSize {
   static const double defaultWidth = 1000;
   static const double defaultHeight = defaultWidth * 1.4;
   static const defaultSize = Size(defaultWidth, defaultHeight);
+  static const _defaultArea = defaultWidth * defaultHeight;
+
+  /// Adjusts the given dimensions to have roughly the same area as [defaultSize].
+  static Size normalizePageSize(double width, double height) {
+    final prospectiveArea = width * height;
+    if (prospectiveArea <= 0 || !prospectiveArea.isFinite) return defaultSize;
+
+    final sf = sqrt(_defaultArea / prospectiveArea);
+    return Size(width * sf, height * sf);
+  }
 
   @override
   final Size size;
@@ -100,7 +110,7 @@ class EditorPage extends ChangeNotifier implements HasSize {
     return croppedHeight;
   }
 
-  EditorPage({
+  new({
     Size? size,
     double? width,
     double? height,
@@ -123,7 +133,7 @@ class EditorPage extends ChangeNotifier implements HasSize {
              focusNode: FocusNode(debugLabel: 'Quill Focus Node'),
            );
 
-  factory EditorPage.fromJson(
+  factory fromJson(
     Map<String, dynamic> json, {
     required List<Uint8List>? inlineAssets,
     required bool readOnly,
@@ -181,37 +191,29 @@ class EditorPage extends ChangeNotifier implements HasSize {
     if (backgroundImage != null) 'b': backgroundImage?.toJson(assets),
   };
 
-  /// Inserts a stroke, while keeping the strokes sorted by
-  /// pen type and color.
-  void insertStroke(Stroke newStroke) {
-    final int newStrokeColor = newStroke.color.toARGB32();
+  /// Compares two strokes by pen type, then highlighter color.
+  static int compareStrokes(Stroke a, Stroke b) {
+    final penTypeComparison = a.toolId.id.compareTo(b.toolId.id);
+    if (penTypeComparison != 0) return penTypeComparison;
+    if (a.toolId != .highlighter) return 0;
+    return a.color.toARGB32().compareTo(b.color.toARGB32());
+  }
 
+  /// Inserts a stroke, while keeping the strokes sorted by
+  /// [compareStrokes].
+  void insertStroke(Stroke newStroke) {
     int index = 0;
     for (final stroke in strokes) {
-      final penTypeComparison = stroke.toolId.id.compareTo(newStroke.toolId.id);
-      final color = stroke.color.toARGB32();
-      if (penTypeComparison > 0) {
-        break; // this stroke's pen type comes after the new stroke's pen type
-      } else if (stroke.toolId == .highlighter &&
-          penTypeComparison == 0 &&
-          color > newStrokeColor) {
-        break; // this highlighter color comes after the new highlighter color
+      if (compareStrokes(stroke, newStroke) > 0) {
+        break; // this stroke comes after the new stroke
       }
       index++;
     }
-
     strokes.insert(index, newStroke);
   }
 
-  /// Sorts the strokes by pen type and color.
-  void sortStrokes() {
-    strokes.sort((Stroke a, Stroke b) {
-      final penTypeComparison = a.toolId.id.compareTo(b.toolId.id);
-      if (penTypeComparison != 0) return penTypeComparison;
-      if (a.toolId != .highlighter) return 0;
-      return a.color.toARGB32().compareTo(b.color.toARGB32());
-    });
-  }
+  /// Sorts the strokes by [compareStrokes].
+  void sortStrokes() => strokes.sort(compareStrokes);
 
   static List<Stroke> parseStrokesJson(
     List<dynamic>? strokes, {
@@ -348,7 +350,7 @@ class QuillStruct {
   late final FocusNode focusNode;
   StreamSubscription? changeSubscription;
 
-  QuillStruct({required this.controller, required this.focusNode});
+  new({required this.controller, required this.focusNode});
 
   void dispose() {
     changeSubscription?.cancel();

@@ -20,7 +20,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// Constructing via the enum [AppLocale.build] is preferred.
 	Translations({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<AppLocale, Translations>? meta})
 		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
-		  $meta = meta ?? TranslationMetadata(
+		  _meta = meta ?? TranslationMetadata(
 		    locale: AppLocale.en,
 		    overrides: overrides ?? {},
 		    cardinalResolver: cardinalResolver,
@@ -28,7 +28,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 		  );
 
 	/// Metadata for the translations of <en>.
-	@override final TranslationMetadata<AppLocale, Translations> $meta;
+	final TranslationMetadata<AppLocale, Translations> _meta;
+	@override TranslationMetadata<AppLocale, Translations> get $meta => _meta;
 
 	late final Translations _root = this; // ignore: unused_field
 
@@ -235,6 +236,9 @@ class Translations$profile$en {
 	/// en: 'You're using $used of $total ($percent%)'
 	String quotaUsage({required Object used, required Object total, required Object percent}) => 'You\'re using ${used} of ${total} (${percent}%)';
 
+	/// en: 'You're using $used'
+	String quotaUsageUncapped({required Object used}) => 'You\'re using ${used}';
+
 	/// en: 'Connected to'
 	String get connectedTo => 'Connected to';
 
@@ -310,6 +314,7 @@ class Translations$editor$en {
 	late final Translations$editor$imageOptions$en imageOptions = Translations$editor$imageOptions$en.internal(_root);
 	late final Translations$editor$selectionBar$en selectionBar = Translations$editor$selectionBar$en.internal(_root);
 	late final Translations$editor$menu$en menu = Translations$editor$menu$en.internal(_root);
+	late final Translations$editor$photoPdfError$en photoPdfError = Translations$editor$photoPdfError$en.internal(_root);
 	late final Translations$editor$readOnlyBanner$en readOnlyBanner = Translations$editor$readOnlyBanner$en.internal(_root);
 	late final Translations$editor$versionTooNew$en versionTooNew = Translations$editor$versionTooNew$en.internal(_root);
 	late final Translations$editor$quill$en quill = Translations$editor$quill$en.internal(_root);
@@ -321,8 +326,8 @@ class Translations$editor$en {
 	/// en: 'Untitled'
 	String get untitled => 'Untitled';
 
-	/// en: 'Saving your changes... You can safely exit the editor when it's done'
-	String get needsToSaveBeforeExiting => 'Saving your changes... You can safely exit the editor when it\'s done';
+	/// en: 'Saving your changes… You can safely exit the editor when it's done'
+	String get needsToSaveBeforeExiting => 'Saving your changes… You can safely exit the editor when it\'s done';
 }
 
 // Path: home.tabs
@@ -1316,6 +1321,21 @@ class Translations$editor$menu$en {
 	late final Translations$editor$menu$bgPatterns$en bgPatterns = Translations$editor$menu$bgPatterns$en.internal(_root);
 }
 
+// Path: editor.photoPdfError
+class Translations$editor$photoPdfError$en {
+	Translations$editor$photoPdfError$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Error'
+	String get title => 'Error';
+
+	/// en: 'PDF files cannot be added as image. Use "Import > PDF" for that.'
+	String get message => 'PDF files cannot be added as image. Use "${_root.editor.menu.import} > PDF" for that.';
+}
+
 // Path: editor.readOnlyBanner
 class Translations$editor$readOnlyBanner$en {
 	Translations$editor$readOnlyBanner$en.internal(this._root);
@@ -1360,8 +1380,8 @@ class Translations$editor$quill$en {
 
 	// Translations
 
-	/// en: 'Type something here...'
-	String get typeSomething => 'Type something here...';
+	/// en: 'Type something here…'
+	String get typeSomething => 'Type something here…';
 }
 
 // Path: editor.hud

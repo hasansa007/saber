@@ -1,14 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:stow_codecs/stow_codecs.dart';
 
-class HomeLayoutButton extends HookWidget {
-  const HomeLayoutButton({super.key});
-
+class const HomeLayoutButton({super.key}) extends HookWidget {
   void _openDialog(BuildContext context) async {
     final selection = await showDialog<HomeLayout>(
       context: context,
@@ -34,7 +32,7 @@ class HomeLayoutButton extends HookWidget {
 }
 
 class _HomeLayoutDialog extends StatelessWidget {
-  const _HomeLayoutDialog({required this.selected});
+  const new({required this.selected});
 
   final HomeLayout selected;
 
@@ -59,10 +57,7 @@ class _HomeLayoutDialog extends StatelessWidget {
 }
 
 class _HomeLayoutDialogOption extends StatelessWidget {
-  const _HomeLayoutDialogOption({
-    required this.homeLayout,
-    required this.selected,
-  });
+  const new({required this.homeLayout, required this.selected});
 
   final HomeLayout homeLayout;
   final bool selected;
@@ -85,14 +80,12 @@ class _HomeLayoutDialogOption extends StatelessWidget {
   }
 }
 
-enum HomeLayout {
+enum HomeLayout({
+  /// Whether the preview card should fill its available vertical space
+  required final bool fillVertical,
+}) {
   masonryGrid(fillVertical: false),
   simpleGrid(fillVertical: true);
-
-  const HomeLayout({required this.fillVertical});
-
-  /// Whether the preview card should fill its available vertical space
-  final bool fillVertical;
 
   static const codec = EnumCodec(values);
 

@@ -1,24 +1,20 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nextcloud/provisioning_api.dart';
 import 'package:saber/components/theming/adaptive_icon.dart';
 import 'package:saber/components/theming/adaptive_linear_progress_indicator.dart';
-import 'package:saber/data/extensions/quota_extension.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/nextcloud/nextcloud_client_extension.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
 import 'package:saber/data/prefs.dart';
+import 'package:saber/data/quota.dart';
 import 'package:saber/data/routes.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:saber/pages/user/login.dart';
 
-typedef Quota = UserDetailsQuota;
-
-class NextcloudProfile extends HookWidget {
-  const NextcloudProfile({super.key});
-
+class const NextcloudProfile({super.key}) extends HookWidget {
   /// If non-null, this will be used instead of the actual login state.
   @visibleForTesting
   static LoginStep? forceLoginStep;
@@ -95,12 +91,13 @@ class NextcloudProfile extends HookWidget {
     if (client == null) return stows.lastStorageQuota.value = null;
 
     final user = await client.provisioningApi.users.getCurrentUser();
-    return stows.lastStorageQuota.value = user.body.ocs.data.quota;
+    final quotaRaw = user.body.ocs.data.quota;
+    return stows.lastStorageQuota.value = Quota(quotaRaw);
   }
 }
 
 class _UnknownPfp extends StatelessWidget {
-  const _UnknownPfp({required this.size});
+  const new({required this.size});
 
   final double size;
 
@@ -123,7 +120,7 @@ class _UnknownPfp extends StatelessWidget {
 }
 
 class _QuotaSummary extends StatelessWidget {
-  const _QuotaSummary({required this.quota});
+  const new({required this.quota});
 
   final Quota? quota;
 
@@ -143,7 +140,7 @@ class _QuotaSummary extends StatelessWidget {
             color: colorScheme.primary.withValues(alpha: 0.8),
             minHeight: 8,
           ),
-          Text(quota.summary),
+          Text(quota?.describeConcise() ?? Quota.describeConcisePlaceholder()),
         ],
       ),
     );

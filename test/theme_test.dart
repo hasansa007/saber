@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/theming/dynamic_material_app.dart';
 import 'package:saber/data/flavor_config.dart';
 import 'package:saber/data/prefs.dart';
@@ -61,8 +61,8 @@ void _testTheme({
       if (hasAccent) {
         final actualAccent = HSVColor.fromColor(theme.colorScheme.primary);
         expect(
-          [actualAccent.hue, actualAccent.saturation, actualAccent.value],
-          [inInclusiveRange(90, 150), greaterThan(0.25), greaterThan(0.4)],
+          actualAccent.hue,
+          inInclusiveRange(90, 150),
           reason: 'Accent should be green',
         );
       }

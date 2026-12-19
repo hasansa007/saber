@@ -1,9 +1,9 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/theming/saber_theme.dart';
 
 class AdaptiveTextField extends StatefulWidget {
-  const AdaptiveTextField({
+  const new({
     super.key,
     this.controller,
     this.autofillHints,

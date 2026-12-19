@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sbn/font_fallbacks.dart';
 
 typedef _ArgRecord = ({bool invert, Color secondary, int lineHeight});
@@ -196,7 +196,7 @@ abstract class SaberQuillStyles {
         VerticalSpacing.zero,
         BoxDecoration(
           color: Colors.grey.withValues(alpha: 0.2),
-          borderRadius: .all(.circular(3)),
+          borderRadius: const .all(.circular(3)),
         ),
       ),
       indent: DefaultTextBlockStyle(

@@ -48,38 +48,21 @@ jobs:
         uses: adil192/setup-flutter-submodule@v3
         with:
           flutter-path: submodules/flutter
-          cache-flutter: false
-      - name: Patch Flutter for Windows stylus buttons support
-        shell: bash
-        run: |
-          git -C submodules/flutter config user.name "github-actions[bot]"
-          git -C submodules/flutter config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          ./patches/pre/windows_stylus_buttons.sh
 
       - name: Disable Flutter CLI animations
         shell: bash
         run: flutter config --no-cli-animations
 
-      - run: ./patches/pre/remove_dev_dependencies.sh
-        shell: bash
-      - run: ./patches/pre/remove_linux_dependencies.sh
-        shell: bash
       - run: ./patches/pre/remove_permission_handler.sh
-        shell: bash
-      - run: flutter pub get
-        shell: bash
-      - run: ./patches/post/patch_rust_versions.sh
         shell: bash
 
       - name: Build Windows
         shell: bash
-        run: |
-          flutter build windows
+        run: flutter build windows
 
       - name: Download Visual C++ Redistributable
         shell: bash
-        run: |
-          curl -L -o installers/vc_redist.x64.exe https://aka.ms/vs/17/release/vc_redist.x64.exe
+        run: curl -L -o installers/vc_redist.x64.exe https://aka.ms/vs/17/release/vc_redist.x64.exe
 
       - name: Install Inno Setup
         run: choco install -y innosetup

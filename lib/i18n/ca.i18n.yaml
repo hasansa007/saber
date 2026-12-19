@@ -1,6 +1,6 @@
 common:
   done: Fet
-  continueBtn: Procedeix
+  continueBtn: Continua
   cancel: Cancel·la
 home:
   tabs:
@@ -21,9 +21,7 @@ home:
     newNote: Nota Nova
     importNote: Importar nota
   welcome: Benvingut/d@ a Saber
-  invalidFormat: |-
-    L'arxiu seleccionat no és compatible.
-    Siusplau, proveu-ho des d'un dels següents formats: sbn, sbn2, sba o PDF
+  invalidFormat: L'arxiu seleccionat no és compatible. Seleccioneu un arxiu en format sbn, sbn2, sba o PDF
   noFiles: Cap arxiu trobat
   noPreviewAvailable: Previsualització no disponible
   createNewNote: Prem + per a crear una nota nova
@@ -85,7 +83,7 @@ sentry:
   consent:
     title: Vols ajudar a millorar Saber?
     description:
-      currentlyOff: Si acceptes, els informes d'errors s'activaran un cop reiniciada l'app
+      currentlyOff: Si acceptesu, els informes d'errors s'activaran un cop reiniciada l'app
       learnMoreInPrivacyPolicy(rich): Més informació a ${link(privacy policy)}.
       question(OUTDATED): T'agria que raporti errors inesperades mà automaticament? Això m'ajuda a identificar i a classar problemes més ràpid.
       scope(OUTDATED): Els informes podem contenir informació sobre l'error i el teu dispositiu. He fet cada esforç per filtrar els dades personals, però algunes poden quedar.
@@ -240,6 +238,7 @@ profile:
   quotaUsage(OUTDATED): Estàs utilitzant $used de $total ($percent%)
   connectedTo(OUTDATED): Connectat a
   faqTitle(OUTDATED): Preguntes freqüents
+  quotaUsageUncapped(OUTDATED): Estàs utilitzant $used
 appInfo:
   licenseNotice: |-
     Saber  Copyright © 2022-$buildYear  Adil Hanney
@@ -343,6 +342,9 @@ editor:
     lineHeightDescription(OUTDATED): També controla el màxim de text per a les notes tapates.
     backgroundImageFit(OUTDATED): imatge de fons ajustat
     watchServerReadOnly(OUTDATED): L'edició està desactivada mentre siva el servidor
+  photoPdfError:
+    title(OUTDATED): Error
+    message(OUTDATED): "No es possible afegir fitxers PDF com a imatge. Utilitza \"@:editor.menu.import > PDF\" per això."
   readOnlyBanner:
     title: Mode de Lectura
     watchingServer(OUTDATED): Actualmente se están buscando actualizaciones en el servidor. La edición está deshabilitada en este modo.
@@ -352,7 +354,7 @@ editor:
     allowEditing: Habilitar edició
     subtitle(OUTDATED): L'édition de cette note peut entraîner la perte d'informations. Voulez-vous ignorer cela et éditer quand même ?
   quill:
-    typeSomething: Escriu alguna cosa aquí...
+    typeSomething: Escriu alguna cosa aquí…
   hud:
     unlockZoom: Desbloquejar Zoom
     lockZoom: Fixar zoom
@@ -362,4 +364,4 @@ editor:
     unlockAxisAlignedPan(OUTDATED): Desbloquea el paneo a horizontal o vertical
   pages: Folis
   untitled: Sense títol
-  needsToSaveBeforeExiting: Desant canvis... pots tancar l'editor quan finalitzi el procés
+  needsToSaveBeforeExiting: Desant canvis… pots tancar l'editor quan finalitzi el procés

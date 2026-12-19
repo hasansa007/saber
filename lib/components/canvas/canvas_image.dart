@@ -1,8 +1,8 @@
 import 'dart:math';
 
 import 'package:defer_pointer/defer_pointer.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/canvas/canvas_image_dialog.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/components/theming/adaptive_alert_dialog.dart';
@@ -11,7 +11,7 @@ import 'package:saber/data/prefs.dart';
 import 'package:saber/i18n/strings.g.dart';
 
 class CanvasImage extends StatefulHookWidget {
-  CanvasImage({
+  new({
     required this.filePath,
     required this.image,
     this.overrideBoxFit,
@@ -280,7 +280,7 @@ class _CanvasImageState extends State<CanvasImage> {
 }
 
 class _CanvasImageResizeHandle extends StatelessWidget {
-  const _CanvasImageResizeHandle({
+  const new({
     required this.active,
     required this.position,
     required this.image,

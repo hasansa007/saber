@@ -70,15 +70,15 @@ home:
     delete: Usuń
     alsoDeleteContents: Usuń także wszystkie notatki z tego folderu
   sort:
-    sortBy(OUTDATED): Sortuj według
-    nameAToZ(OUTDATED): Imię (A-Z)
-    nameZToA(OUTDATED): Nazwa (od A do Z)
-    lastModifiedNewToOld(OUTDATED): Edytowane (Najnowsze na górze)
-    lastModifiedOldToNew(OUTDATED): Edytowane (Najstarsze jako pierwsze)
+    sortBy: Sortuj po
+    nameAToZ: Nazwie (A-Z)
+    nameZToA: Nazwie (Z-A)
+    lastModifiedNewToOld: Edycji (Najpierw ostatnie)
+    lastModifiedOldToNew: Edycji (Najpierw najstarsze)
   layout:
-    layout(OUTDATED): Układ
-    masonryGrid(OUTDATED): Siatka murarska
-    simpleGrid(OUTDATED): Prosta siatka
+    layout: Układ
+    masonryGrid: Kafelki (różny rozmiar)
+    simpleGrid: Kafelki (proste)
 sentry:
   consent:
     title: Chcesz wesprzeć Saber?
@@ -231,6 +231,7 @@ profile:
   title: Mój profil
   logout: Wyloguj
   quotaUsage: Wykorzystujesz $used z $total ($percent%)
+  quotaUsageUncapped: Używasz $used
   connectedTo: Połączono z
   quickLinks:
     serverHomepage: Strona główna serwera
@@ -354,6 +355,9 @@ editor:
       staffs: Pięciolinia
       tablature: Tabulatura
       cornell: System Cornella
+  photoPdfError:
+    title(OUTDATED): Błąd
+    message(OUTDATED): "Pliki PDF nie mogą być dodawane jako obraz. Użyj \"@:editor.menu.import > PDF\", aby to zrobić."
   readOnlyBanner:
     title: Tryb tylko do odczytu
     watchingServer: Obecnie oczekujesz na zmiany na serwerze. Edycja jest w tym trybie wyłączona.
@@ -363,7 +367,7 @@ editor:
     subtitle: Edycja tej notatki może spowodować utratę niektórych informacji. Czy chcesz to zignorować i mimo wszystko ją edytować?
     allowEditing: Zezwól na edycje
   quill:
-    typeSomething: Wpisz coś tutaj...
+    typeSomething: Wpisz coś tutaj…
   hud:
     unlockZoom: Odblokuj powiększenie
     lockZoom: Zablokuj powiększenie
@@ -373,4 +377,4 @@ editor:
     lockAxisAlignedPan: Zablokuj przesuwanie w pionie lub w poziomie
   pages: Strony
   untitled: Bez tytułu
-  needsToSaveBeforeExiting: Zapisywanie twoich zmian... Możesz bezpiecznie zamknąć edytor kiedy się skończy
+  needsToSaveBeforeExiting: Zapisywanie twoich zmian… Możesz bezpiecznie zamknąć edytor kiedy się skończy

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/canvas/inner_canvas.dart';
 import 'package:saber/data/editor/editor_core_info.dart';
 import 'package:saber/data/editor/page.dart';
@@ -6,7 +6,7 @@ import 'package:saber/data/extensions/list_extensions.dart';
 import 'package:saber/data/prefs.dart';
 
 class CanvasPreview extends StatelessWidget implements PreferredSizeWidget {
-  CanvasPreview({
+  new({
     super.key,
     this.pageIndex = 0,
     required this.height,

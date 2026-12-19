@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_quill/flutter_quill.dart';
 import 'package:image/image.dart' as im;
+import 'package:material_ui/material_ui.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pool/pool.dart';
@@ -173,9 +173,8 @@ abstract class EditorExporter {
       ?page.backgroundImage,
       ...page.images,
     ].where((image) => !image.loadedIn).toList(growable: false);
-    await Future.wait(
-      imagesToLoad.map((image) => image.loadIn()),
-    ).timeout(const Duration(seconds: 10), onTimeout: () => const []);
+    await Future.wait(imagesToLoad.map((image) => image.loadIn()))
+        .timeout(const Duration(seconds: 10), onTimeout: () => const []);
 
     try {
       targetSize ??= page.size;
@@ -205,11 +204,7 @@ abstract class EditorExporter {
 /// Applies a consistent theme to its [child] so that exports
 /// look the same regardless of the user's current theme or device.
 class EditorExporterTheme extends StatelessWidget {
-  const EditorExporterTheme({
-    super.key,
-    required this.targetSize,
-    required this.child,
-  });
+  const new({super.key, required this.targetSize, required this.child});
 
   final Size targetSize;
   final Widget child;
@@ -229,7 +224,10 @@ class EditorExporterTheme extends StatelessWidget {
       child: Localizations(
         // needed to avoid errors with Quill, but not actually used
         locale: const Locale('en', 'US'),
-        delegates: GlobalMaterialLocalizations.delegates,
+        delegates: const [
+          ...GlobalMaterialLocalizations.delegates,
+          FlutterQuillLocalizations.delegate,
+        ],
         child: Theme(
           data: theme,
           child: DefaultTextStyle(

@@ -16,7 +16,7 @@ class TranslationsIt extends Translations with BaseTranslations<AppLocale, Trans
 	/// Constructing via the enum [AppLocale.build] is preferred.
 	TranslationsIt({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<AppLocale, Translations>? meta})
 		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
-		  $meta = meta ?? TranslationMetadata(
+		  _meta = meta ?? TranslationMetadata(
 		    locale: AppLocale.it,
 		    overrides: overrides ?? {},
 		    cardinalResolver: cardinalResolver,
@@ -25,7 +25,8 @@ class TranslationsIt extends Translations with BaseTranslations<AppLocale, Trans
 		  super(cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver);
 
 	/// Metadata for the translations of <it>.
-	@override final TranslationMetadata<AppLocale, Translations> $meta;
+	final TranslationMetadata<AppLocale, Translations> _meta;
+	@override TranslationMetadata<AppLocale, Translations> get $meta => _meta;
 
 	late final TranslationsIt _root = this; // ignore: unused_field
 
@@ -171,6 +172,7 @@ class _Translations$profile$it extends Translations$profile$en {
 	@override String get title => 'Il mio profilo';
 	@override String get logout => 'Disconnessione';
 	@override String quotaUsage({required Object used, required Object total, required Object percent}) => 'Stai usando ${used} su ${total} (${percent}%)';
+	@override String quotaUsageUncapped({required Object used}) => 'Stai usando ${used}';
 	@override String get connectedTo => 'Collegato a';
 	@override late final _Translations$profile$quickLinks$it quickLinks = _Translations$profile$quickLinks$it._(_root);
 	@override String get faqTitle => 'Domande frequenti';
@@ -223,13 +225,14 @@ class _Translations$editor$it extends Translations$editor$en {
 	@override late final _Translations$editor$imageOptions$it imageOptions = _Translations$editor$imageOptions$it._(_root);
 	@override late final _Translations$editor$selectionBar$it selectionBar = _Translations$editor$selectionBar$it._(_root);
 	@override late final _Translations$editor$menu$it menu = _Translations$editor$menu$it._(_root);
+	@override late final _Translations$editor$photoPdfError$it photoPdfError = _Translations$editor$photoPdfError$it._(_root);
 	@override late final _Translations$editor$readOnlyBanner$it readOnlyBanner = _Translations$editor$readOnlyBanner$it._(_root);
 	@override late final _Translations$editor$versionTooNew$it versionTooNew = _Translations$editor$versionTooNew$it._(_root);
 	@override late final _Translations$editor$quill$it quill = _Translations$editor$quill$it._(_root);
 	@override late final _Translations$editor$hud$it hud = _Translations$editor$hud$it._(_root);
 	@override String get pages => 'Pagine';
 	@override String get untitled => 'Senza titolo';
-	@override String get needsToSaveBeforeExiting => 'Salvataggio delle modifiche... Puoi tranquillamente uscire dall\'editor una volta completato';
+	@override String get needsToSaveBeforeExiting => 'Salvataggio delle modifiche… Puoi tranquillamente uscire dall\'editor una volta completato';
 }
 
 // Path: home.tabs
@@ -381,9 +384,9 @@ class _Translations$home$sort$it extends Translations$home$sort$en {
 	// Translations
 	@override String get sortBy => 'Ordina per';
 	@override String get nameAToZ => 'Nome (A-Z)';
-	@override String get nameZToA => 'Nome (A-Z)';
-	@override String get lastModifiedNewToOld => 'Modificato (Più recente per primo)';
-	@override String get lastModifiedOldToNew => 'Modificato (dal più vecchio al più recente)';
+	@override String get nameZToA => 'Nome (Z-A)';
+	@override String get lastModifiedNewToOld => 'Modificato (Dal più recente)';
+	@override String get lastModifiedOldToNew => 'Modificato (Dal più vecchio)';
 }
 
 // Path: home.layout
@@ -394,7 +397,7 @@ class _Translations$home$layout$it extends Translations$home$layout$en {
 
 	// Translations
 	@override String get layout => 'Layout';
-	@override String get masonryGrid => 'Griglia a muratura';
+	@override String get masonryGrid => 'Griglia a mosaico';
 	@override String get simpleGrid => 'Griglia semplice';
 }
 
@@ -793,6 +796,17 @@ class _Translations$editor$menu$it extends Translations$editor$menu$en {
 	@override late final _Translations$editor$menu$bgPatterns$it bgPatterns = _Translations$editor$menu$bgPatterns$it._(_root);
 }
 
+// Path: editor.photoPdfError
+class _Translations$editor$photoPdfError$it extends Translations$editor$photoPdfError$en {
+	_Translations$editor$photoPdfError$it._(TranslationsIt root) : this._root = root, super.internal(root);
+
+	final TranslationsIt _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Errore';
+	@override String get message => 'I file PDF non possono essere aggiunti come immagine. Usare "${_root.editor.menu.import} > PDF" per questo.';
+}
+
 // Path: editor.readOnlyBanner
 class _Translations$editor$readOnlyBanner$it extends Translations$editor$readOnlyBanner$en {
 	_Translations$editor$readOnlyBanner$it._(TranslationsIt root) : this._root = root, super.internal(root);
@@ -824,7 +838,7 @@ class _Translations$editor$quill$it extends Translations$editor$quill$en {
 	final TranslationsIt _root; // ignore: unused_field
 
 	// Translations
-	@override String get typeSomething => 'Scrivi qualcosa qui...';
+	@override String get typeSomething => 'Scrivi qualcosa qui…';
 }
 
 // Path: editor.hud

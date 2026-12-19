@@ -253,6 +253,7 @@ profile:
       Tik op de knop "@:profile.quickLinks.deleteAccount" hierboven en log in indien nodig.
       Als je de officiële Saber-server gebruikt, wordt je account na een periode van 1 week verwijderd. Je kunt me in deze periode op adilhanney@disroot.org contacteren om de verwijdering te annuleren.
       Als je een server van derden gebruikt, is er mogelijk geen optie om je account te verwijderen: je moet het privacybeleid van de server raadplegen voor meer informatie.
+  quotaUsageUncapped(OUTDATED): Je gebruikt $used
 appInfo:
   licenseNotice: |-
     Saber  Copyright © 2022-$buildYear  Adil Hanney
@@ -354,6 +355,9 @@ editor:
       staffs: Staffs
       tablature: Tablatuur
       cornell: Cornell
+  photoPdfError:
+    title(OUTDATED): Fout
+    message(OUTDATED): "PDF-bestanden kunnen niet als afbeelding worden toegevoegd. Gebruik hiervoor \"@:editor.menu.import > PDF\"."
   readOnlyBanner:
     title: Alleen-lezen modus
     watchingServer: Je bent momenteel aan het synchroniseren met updates van de server. Bewerken is uitgeschakeld in deze modus.
@@ -363,7 +367,7 @@ editor:
     subtitle: Het bewerken van deze notitie kan ertoe leiden dat sommige informatie verloren gaat. Wil je dit negeren en toch bewerken?
     allowEditing: Veranderen toestaan
   quill:
-    typeSomething: Typ hier iets...
+    typeSomething: Typ hier iets…
   hud:
     unlockZoom: Zoomen toestaan
     lockZoom: Zoomen tegenhouden
@@ -373,4 +377,4 @@ editor:
     lockAxisAlignedPan: Vergrendel horizontaal of verticaal rondkijken
   pages: Pagina's
   untitled: GeenNaam
-  needsToSaveBeforeExiting: Je veranderingen bewaren... Je kunt de editor veilig verlaten als hij klaar is
+  needsToSaveBeforeExiting: Je veranderingen bewaren… Je kunt de editor veilig verlaten als hij klaar is

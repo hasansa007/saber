@@ -70,13 +70,13 @@ home:
     delete: Löschen
     alsoDeleteContents: Alle weiteren Notizen in diesem Ordner löschen
   sort:
-    sortBy(OUTDATED): Sortieren nach
-    nameAToZ(OUTDATED): Name (A-Z)
-    nameZToA(OUTDATED): Name (A-Z)
-    lastModifiedNewToOld(OUTDATED): Bearbeitet (Neuestes zuerst)
-    lastModifiedOldToNew(OUTDATED): Bearbeitet (Älteste zuerst)
+    sortBy: Sortieren nach
+    nameAToZ: Name (A-Z)
+    nameZToA: Name (Z-A)
+    lastModifiedNewToOld: Bearbeitet (Neueste zuerst)
+    lastModifiedOldToNew: Bearbeitet (Älteste zuerst)
   layout:
-    layout(OUTDATED): Layout
+    layout: Layout
     masonryGrid(OUTDATED): Mauerwerk-Raster
     simpleGrid(OUTDATED): Einfaches Raster
 sentry:
@@ -253,6 +253,7 @@ profile:
       Drücke oben den „@:profile.quickLinks.deleteAccount“-Button und melde dich gegebenenfalls an.
       Wenn du den offiziellen Saber-Server nutzt, wird dein Account automatisch nach einer Woche gelöscht. Du kannst mich während dieser Woche unter adilhanney@disroot.org kontaktieren um die Löschung rückgängig zu machen.
       Wenn du einen anderen Server nutzt, kann es sein, dass du deinen Account nicht löschen kannst: Für mehr Information kannst du in der Datenschutzbestimmung des Servers nachgucken.
+  quotaUsageUncapped(OUTDATED): Du verwendest $used
 appInfo:
   licenseNotice: |-
     Saber  Copyright © 2022-$buildYear  Adil Hanney
@@ -354,6 +355,9 @@ editor:
       staffs: Notenpapier
       tablature: Tablature
       cornell: Cornell-Stil
+  photoPdfError:
+    title: Fehler
+    message: "PDF-Dateien können nicht als Bild hinzugefügt werden. Nutze dafür \"@:editor.menu.import > PDF\"."
   readOnlyBanner:
     title: Schreibgeschützter Modus
     watchingServer: Sie warten derzeit auf Aktualisierungen des Servers. Die Bearbeitung ist in diesem Modus deaktiviert.
@@ -363,7 +367,7 @@ editor:
     subtitle: Durch das Bearbeiten dieser Notiz können Daten verloren gehen. Möchtest du sie trotzdem bearbeiten?
     allowEditing: Schreibschutz aufheben
   quill:
-    typeSomething: Hier tippen...
+    typeSomething: Hier tippen…
   hud:
     unlockZoom: Zoom entsperren
     lockZoom: Zoom sperren
@@ -373,4 +377,4 @@ editor:
     lockAxisAlignedPan: Verschieben auf Horizontale oder Vertikale beschränken
   pages: Seiten
   untitled: Unbenannt
-  needsToSaveBeforeExiting: Deine Änderungen werden noch gespeichert... Warte einen Moment, um Datenverluste zu vermeiden.
+  needsToSaveBeforeExiting: Deine Änderungen werden noch gespeichert… Warte einen Moment, um Datenverluste zu vermeiden.

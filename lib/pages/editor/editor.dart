@@ -1,17 +1,18 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:collapsible/collapsible.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart' as flutter_quill;
 import 'package:keybinder/keybinder.dart';
 import 'package:logging/logging.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:pdfrx/pdfrx.dart';
 import 'package:saber/components/canvas/_asset_cache.dart';
@@ -54,10 +55,10 @@ import 'package:saber/pages/home/whiteboard.dart';
 import 'package:sbn/change.dart';
 import 'package:super_clipboard/super_clipboard.dart';
 
-typedef _PhotoInfo = ({Uint8List bytes, String extension});
+class const _PhotoInfo(final Uint8List bytes, final String extension);
 
 class Editor extends StatefulWidget {
-  Editor({super.key, String? path, this.customTitle, this.pdfPath})
+  new({super.key, String? path, this.customTitle, this.pdfPath})
     : initialPath = path != null
           ? Future.value(path)
           : FileManager.newFilePath('/'),
@@ -381,8 +382,8 @@ class EditorState extends State<Editor> {
     }
   }
 
-  void undo([EditorHistoryItem? item]) {
-    if (item == null) {
+  void undo([Historic? historic]) {
+    if (historic == null) {
       if (!history.canUndo) return;
 
       // if we disabled redo, re-enable it
@@ -393,141 +394,146 @@ class EditorState extends State<Editor> {
         history.canRedo = true;
       }
 
-      item = history.undo();
+      historic = history.undo();
     }
 
-    setState(() {
-      switch (item!.type) {
-        case .draw:
-          for (final stroke in item.strokes) {
-            coreInfo.pages[stroke.pageIndex].strokes.remove(stroke);
-          }
-          for (final image in item.images) {
-            coreInfo.pages[image.pageIndex].images.remove(image);
-          }
-          removeExcessPages();
+    switch (historic) {
+      case (final HistoricAdd historic):
+        for (final stroke in historic.strokes) {
+          coreInfo.pages[stroke.pageIndex].strokes.remove(stroke);
+        }
+        for (final image in historic.images) {
+          coreInfo.pages[image.pageIndex].images.remove(image);
+        }
+        removeExcessPages();
 
-        case .erase:
-          for (final stroke in item.strokes) {
-            createPage(stroke.pageIndex);
-            coreInfo.pages[stroke.pageIndex].insertStroke(stroke);
-          }
-          for (final image in item.images) {
-            createPage(image.pageIndex);
-            coreInfo.pages[image.pageIndex].images.add(image);
-            image.newImage = true;
-          }
+      case (final HistoricDelete historic):
+        for (final stroke in historic.strokes) {
+          createPage(stroke.pageIndex);
+          coreInfo.pages[stroke.pageIndex].insertStroke(stroke);
+        }
+        for (final image in historic.images) {
+          createPage(image.pageIndex);
+          coreInfo.pages[image.pageIndex].images.add(image);
+          image.newImage = true;
+        }
 
-        case .deletePage:
-          // make sure we already have a (blank/otherwise) page at this index
-          createPage(item.pageIndex - 1);
+      case (final HistoricPageDelete historic):
+        // make sure we already have a (blank/otherwise) page at this index
+        createPage(historic.pageIndex - 1);
 
-          // insert the page at the correct index
-          coreInfo.pages.insert(item.pageIndex, item.page!);
+        // insert the page at the correct index
+        coreInfo.pages.insert(historic.pageIndex, historic.page);
 
-          // fix the page indices of all pages after this one
-          for (int i = item.pageIndex + 1; i < coreInfo.pages.length; ++i) {
-            final page = coreInfo.pages[i];
-            page.updatePageIndex(i);
-          }
+        // fix the page indices of all following pages
+        for (int i = historic.pageIndex + 1; i < coreInfo.pages.length; ++i) {
+          final page = coreInfo.pages[i];
+          page.updatePageIndex(i);
+        }
 
-        case .insertPage:
-          // remove the page at the given index
-          coreInfo.pages.removeAt(item.pageIndex);
+      case (final HistoricMultiplePageDelete historic):
+        // make sure we already have a (blank/otherwise) page at this index
+        createPage(historic.pageIndex - 1);
 
-          // fix the page indices of all pages after this one
-          for (int i = item.pageIndex; i < coreInfo.pages.length; ++i) {
-            final page = coreInfo.pages[i];
-            page.updatePageIndex(i);
-          }
+        // insert the pages at the correct index
+        coreInfo.pages.insertAll(historic.pageIndex, historic.pages);
 
-        case .move:
-          for (final stroke in item.strokes) {
-            stroke.shift(Offset(-item.offset!.left, -item.offset!.top));
-          }
-          final select = Select.currentSelect;
-          if (select.doneSelecting) {
-            select.selectResult.path = select.selectResult.path.shift(
-              Offset(-item.offset!.left, -item.offset!.top),
+        // fix the page indices of all following pages
+        for (
+          var i = historic.pageIndex + historic.pages.length;
+          i < coreInfo.pages.length;
+          ++i
+        ) {
+          final page = coreInfo.pages[i];
+          page.updatePageIndex(i);
+        }
+
+      case (final HistoricPageInsert historic):
+        // remove the page at the given index
+        coreInfo.pages.removeAt(historic.pageIndex);
+
+        // fix the page indices of all following pages
+        for (int i = historic.pageIndex; i < coreInfo.pages.length; ++i) {
+          final page = coreInfo.pages[i];
+          page.updatePageIndex(i);
+        }
+
+      case (final HistoricMultiplePageInsert historic):
+        // remove the page at the given index
+        coreInfo.pages.removeRange(
+          historic.pageIndex,
+          historic.pageIndex + historic.pages.length,
+        );
+
+        // fix the page indices of all following pages
+        for (var i = historic.pageIndex; i < coreInfo.pages.length; ++i) {
+          final page = coreInfo.pages[i];
+          page.updatePageIndex(i);
+        }
+
+      case (final HistoricMove historic):
+        for (final stroke in historic.strokes) {
+          stroke.shift(Offset(-historic.offset.left, -historic.offset.top));
+          if (historic.pageIndex != historic.prevPageIndex) {
+            moveStrokeToPage(
+              stroke,
+              historic.pageIndex,
+              historic.prevPageIndex,
             );
           }
-          for (final image in item.images) {
-            image.dstRect = .fromLTRB(
-              image.dstRect.left - item.offset!.left,
-              image.dstRect.top - item.offset!.top,
-              image.dstRect.right - item.offset!.right,
-              image.dstRect.bottom - item.offset!.bottom,
-            );
+        }
+        final select = Select.currentSelect;
+        if (select.doneSelecting) {
+          select.selectResult.path = select.selectResult.path.shift(
+            Offset(-historic.offset.left, -historic.offset.top),
+          );
+          if (historic.pageIndex != historic.prevPageIndex) {
+            select.selectResult.pageIndexStart = historic.prevPageIndex;
+            select.selectResult.pageIndex = historic.prevPageIndex;
           }
-
-        case .quillChange:
-          final quill = coreInfo.pages[item.pageIndex].quill;
-          quill.controller.undo();
-
-        case .quillUndoneChange:
-          final quill = coreInfo.pages[item.pageIndex].quill;
-          quill.controller.redo();
-
-        case .changeColor:
-          for (final stroke in item.strokes) {
-            stroke.color = item.colorChange![stroke]!.previous;
+        }
+        for (final image in historic.images) {
+          image.dstRect = .fromLTRB(
+            image.dstRect.left - historic.offset.left,
+            image.dstRect.top - historic.offset.top,
+            image.dstRect.right - historic.offset.right,
+            image.dstRect.bottom - historic.offset.bottom,
+          );
+          if (historic.pageIndex != historic.prevPageIndex) {
+            moveImageToPage(image, historic.pageIndex, historic.prevPageIndex);
           }
+        }
 
-        case .backgroundPattern:
-          coreInfo.backgroundPattern = item.backgroundPatternChange!.previous;
-      }
+      case (final HistoricQuillChange historic):
+        final quill = coreInfo.pages[historic.pageIndex].quill;
+        quill.controller.undo();
 
-      if (item.type != .move) {
-        Select.currentSelect.unselect();
-      }
-    });
+      case (final HistoricQuillReverseChange historic):
+        final quill = coreInfo.pages[historic.pageIndex].quill;
+        quill.controller.redo();
+
+      case (final HistoricColorChange historic):
+        for (final entry in historic.colorChanges.entries) {
+          entry.key.color = entry.value.previous;
+        }
+
+      case (final HistoricBackgroundPatternChange historic):
+        coreInfo.backgroundPattern = historic.change.previous;
+    }
+
+    if (historic is! HistoricMove) {
+      Select.currentSelect.unselect();
+    }
+
+    if (mounted) setState(() {});
 
     autosaveAfterDelay();
   }
 
   void redo() {
     if (!history.canRedo) return;
-    final item = history.redo();
-
-    switch (item.type) {
-      case .draw:
-        undo(item.copyWith(type: .erase));
-      case .erase:
-        undo(item.copyWith(type: .draw));
-      case .deletePage:
-        undo(item.copyWith(type: .insertPage));
-      case .insertPage:
-        undo(item.copyWith(type: .deletePage));
-      case .move:
-        undo(
-          item.copyWith(
-            offset: .fromLTRB(
-              -item.offset!.left,
-              -item.offset!.top,
-              -item.offset!.right,
-              -item.offset!.bottom,
-            ),
-          ),
-        );
-      case .quillChange:
-        undo(item.copyWith(type: .quillUndoneChange));
-      case .quillUndoneChange: // this will never happen
-        throw Exception('history should not contain quillUndoneChange items');
-      case .changeColor:
-        undo(
-          item.copyWith(
-            colorChange: item.colorChange!.map(
-              (key, value) => MapEntry(key, value.reverse()),
-            ),
-          ),
-        );
-      case .backgroundPattern:
-        undo(
-          item.copyWith(
-            backgroundPatternChange: item.backgroundPatternChange!.reverse(),
-          ),
-        );
-    }
+    final historic = history.redo();
+    undo(historic.reverse());
   }
 
   int? onWhichPageIsFocalPoint(Offset focalPoint) {
@@ -580,21 +586,21 @@ class EditorState extends State<Editor> {
       lastSeenPointerCount = details.pointerCount;
     }
 
-    dragPageIndex = onWhichPageIsFocalPoint(details.focalPoint);
-    if (dragPageIndex == null) return false;
+    if (currentTool == Tool.textEditing) return false;
 
-    if (currentTool == Tool.textEditing) {
-      return false;
-    } else if (stows.editorFingerDrawing.value ||
-        currentPointerKind == PointerDeviceKind.stylus ||
-        currentPointerKind == PointerDeviceKind.invertedStylus ||
-        currentPressure != null) {
-      return true;
-    } else {
+    if (!stows.editorFingerDrawing.value &&
+        currentPointerKind != .stylus &&
+        currentPointerKind != .invertedStylus &&
+        currentPressure == null) {
       log.fine('Non-stylus found, rejected stroke');
       return false;
     }
+
+    dragPageIndex = onWhichPageIsFocalPoint(details.focalPoint);
+    return dragPageIndex != null;
   }
+
+  static const changePageThreshold = 50.0;
 
   void onDrawStart(ScaleStartDetails details) {
     final page = coreInfo.pages[dragPageIndex!];
@@ -642,9 +648,12 @@ class EditorState extends State<Editor> {
   }
 
   void onDrawUpdate(ScaleUpdateDetails details) {
+    if (dragPageIndex == null) {
+      return;
+    }
     final page = coreInfo.pages[dragPageIndex!];
-    final position = page.renderBox!.globalToLocal(details.focalPoint);
-    final offset = position - previousPosition;
+    Offset position = page.renderBox!.globalToLocal(details.focalPoint);
+    Offset offset = position - previousPosition;
 
     if (currentTool is Pen) {
       (currentTool as Pen).onDragUpdate(position, currentPressure);
@@ -661,6 +670,27 @@ class EditorState extends State<Editor> {
     } else if (currentTool is Select) {
       final select = currentTool as Select;
       if (select.doneSelecting) {
+        // Between -1 and 1
+        int pageOffset = 0;
+        if (position.dy > page.size.height + changePageThreshold) {
+          // Selection is dragged past the bottom of the original page
+          if (coreInfo.pages.length > select.selectResult.pageIndex + 1) {
+            offset = Offset(
+              offset.dx,
+              offset.dy - (page.size.height + changePageThreshold),
+            );
+            pageOffset = 1;
+          }
+        } else if (position.dy < -changePageThreshold) {
+          // Selection is dragged past the top of the original page
+          if (select.selectResult.pageIndex > 0) {
+            offset = Offset(
+              offset.dx,
+              offset.dy + (page.size.height + changePageThreshold),
+            );
+            pageOffset = -1;
+          }
+        }
         for (final stroke in select.selectResult.strokes) {
           stroke.shift(offset);
         }
@@ -668,6 +698,25 @@ class EditorState extends State<Editor> {
           image.dstRect = image.dstRect.shift(offset);
         }
         select.selectResult.path = select.selectResult.path.shift(offset);
+
+        if (pageOffset != 0) {
+          offset = position - previousPosition;
+          selectionOffsetPage(select, pageOffset);
+          dragPageIndex = onWhichPageIsFocalPoint(details.focalPoint);
+
+          if (dragPageIndex == null) {
+            return;
+          }
+          final pageNew = coreInfo.pages[dragPageIndex!];
+          // Recalculate position according new drag page
+          position = pageNew.renderBox!.globalToLocal(details.focalPoint);
+          // Recalculate the offset as if the selection were always moving to one page. Important for undo/redo
+          offset = Offset(
+            offset.dx,
+            offset.dy - pageOffset * (page.size.height + changePageThreshold),
+          );
+          pageNew.redrawStrokes();
+        }
       } else {
         select.onDragUpdate(position);
       }
@@ -680,7 +729,80 @@ class EditorState extends State<Editor> {
     moveOffset += offset;
   }
 
+  bool moveStrokeToPage(Stroke stroke, int pageIndexOrig, int pageIndexDest) {
+    if (pageIndexOrig == pageIndexDest ||
+        pageIndexOrig == -1 ||
+        pageIndexDest == -1) {
+      return false;
+    }
+    if (pageIndexOrig < 0 || pageIndexOrig > coreInfo.pages.length - 1) {
+      return false;
+    }
+    if (pageIndexDest < 0 || pageIndexDest > coreInfo.pages.length - 1) {
+      return false;
+    }
+    final pageOrig = coreInfo.pages[pageIndexOrig];
+    final pageDest = coreInfo.pages[pageIndexDest];
+
+    pageOrig.strokes.remove(stroke);
+    stroke.pageIndex = pageIndexDest;
+    stroke.page = pageDest;
+    pageDest.insertStroke(stroke);
+    return true;
+  }
+
+  bool moveImageToPage(
+    EditorImage image,
+    int pageIndexOrig,
+    int pageIndexDest,
+  ) {
+    if (pageIndexOrig == pageIndexDest ||
+        pageIndexOrig == -1 ||
+        pageIndexDest == -1) {
+      return false;
+    }
+    if (pageIndexOrig < 0 || pageIndexOrig > coreInfo.pages.length - 1) {
+      return false;
+    }
+    if (pageIndexDest < 0 || pageIndexDest > coreInfo.pages.length - 1) {
+      return false;
+    }
+    final pageOrig = coreInfo.pages[pageIndexOrig];
+    final pageDest = coreInfo.pages[pageIndexDest];
+
+    pageOrig.images.remove(image);
+    image.pageIndex = pageIndexDest;
+    pageDest.images.add(image);
+    return true;
+  }
+
+  void selectionOffsetPage(Select select, int pageOffset) {
+    final int oldPage = select.selectResult.pageIndex;
+    final int newPage = select.selectResult.pageIndex + pageOffset;
+    if (oldPage < 0 || oldPage > coreInfo.pages.length - 1) {
+      return;
+    }
+    if (newPage < 0 || newPage > coreInfo.pages.length - 1) {
+      return;
+    }
+    final strokes = select.selectResult.strokes;
+    final images = select.selectResult.images;
+
+    setState(() {
+      for (final stroke in strokes) {
+        moveStrokeToPage(stroke, oldPage, newPage);
+      }
+      for (final image in images) {
+        moveImageToPage(image, oldPage, newPage);
+      }
+      select.selectResult.pageIndex += pageOffset;
+    });
+  }
+
   void onDrawEnd(ScaleEndDetails details) {
+    if (dragPageIndex == null) {
+      return;
+    }
     final page = coreInfo.pages[dragPageIndex!];
     bool shouldSave = true;
     setState(() {
@@ -697,14 +819,7 @@ class EditorState extends State<Editor> {
 
         createPage(newStroke.pageIndex);
         page.insertStroke(newStroke);
-        history.recordChange(
-          EditorHistoryItem(
-            type: .draw,
-            pageIndex: dragPageIndex!,
-            strokes: [newStroke],
-            images: [],
-          ),
-        );
+        history.recordChange(HistoricAdd(strokes: [newStroke], images: []));
       } else if (currentTool is Eraser) {
         final erased = (currentTool as Eraser).onDragEnd();
         if (stylusButtonWasPressed || stows.disableEraserAfterUse.value) {
@@ -713,22 +828,15 @@ class EditorState extends State<Editor> {
           currentTool = _lastNonEraserTool;
         }
         if (erased.isEmpty) return;
-        history.recordChange(
-          EditorHistoryItem(
-            type: .erase,
-            pageIndex: dragPageIndex!,
-            strokes: erased,
-            images: [],
-          ),
-        );
+        history.recordChange(HistoricDelete(strokes: erased, images: []));
       } else if (currentTool is Select) {
         if (moveOffset == .zero) return;
         final select = currentTool as Select;
         if (select.doneSelecting) {
           history.recordChange(
-            EditorHistoryItem(
-              type: .move,
-              pageIndex: dragPageIndex!,
+            HistoricMove(
+              pageIndex: select.selectResult.pageIndex,
+              prevPageIndex: select.selectResult.pageIndexStart!,
               strokes: select.selectResult.strokes,
               images: select.selectResult.images,
               offset: .fromLTRB(
@@ -739,6 +847,7 @@ class EditorState extends State<Editor> {
               ),
             ),
           );
+          select.selectResult.pageIndexStart = select.selectResult.pageIndex;
         } else {
           shouldSave = false;
           select.onDragEnd(page.strokes, page.images);
@@ -853,9 +962,9 @@ class EditorState extends State<Editor> {
 
   void onMoveImage(EditorImage image, Rect offset) {
     history.recordChange(
-      EditorHistoryItem(
-        type: .move,
+      HistoricMove(
         pageIndex: image.pageIndex,
+        prevPageIndex: image.pageIndex,
         strokes: [],
         images: [image],
         offset: offset,
@@ -867,14 +976,7 @@ class EditorState extends State<Editor> {
   }
 
   void onDeleteImage(EditorImage image) {
-    history.recordChange(
-      EditorHistoryItem(
-        type: .erase,
-        pageIndex: image.pageIndex,
-        strokes: [],
-        images: [image],
-      ),
-    );
+    history.recordChange(HistoricDelete(strokes: [], images: [image]));
     setState(() {
       coreInfo.pages[image.pageIndex].images.remove(image);
     });
@@ -918,21 +1020,17 @@ class EditorState extends State<Editor> {
     // so compare the "before" of each change to merge them
     if (history.canUndo && !history.canRedo) {
       final lastChange = history.peekUndo();
-      if (lastChange.type == .quillChange &&
+      if (lastChange is HistoricQuillChange &&
           lastChange.pageIndex == pageIndex &&
-          lastChange.quillChange!.before == event.before) {
-        history.undo(); // remove the last change, to be replaced
+          lastChange.quillChange.before == event.before) {
+        // Remove the last change, to be replaced.
+        // This only pops it from the list; [this.undo] is not called.
+        history.undo();
       }
     }
 
     history.recordChange(
-      EditorHistoryItem(
-        type: .quillChange,
-        pageIndex: pageIndex,
-        strokes: const [],
-        images: const [],
-        quillChange: event,
-      ),
+      HistoricQuillChange(pageIndex: pageIndex, quillChange: event),
     );
   }
 
@@ -958,9 +1056,8 @@ class EditorState extends State<Editor> {
     void listener(SaberSyncFile transferred) {
       if (transferred != syncFile) return;
       subscription.cancel();
-      _loadCoreInfo(
-        relativeFilePath,
-      ).then((_) => coreInfo.readOnlyReason = .watchingServer);
+      _loadCoreInfo(relativeFilePath)
+          .then((_) => coreInfo.readOnlyReason = .watchingServer);
     }
 
     subscription = syncer.downloader.transferStream.listen(listener);
@@ -1185,12 +1282,17 @@ class EditorState extends State<Editor> {
     photoInfos ??= await _pickPhotosWithFilePicker();
     if (photoInfos.isEmpty) return 0;
 
-    // use the Select tool so that the user can move the new image
-    currentTool = Select.currentSelect;
+    /// Some Android platforms allow selecting a pdf here.
+    /// Tell user to use the Import PDF function instead.
+    var triedToPickPdf = false;
 
-    final images = [
-      for (final _PhotoInfo photoInfo in photoInfos)
-        if (photoInfo.extension == '.svg')
+    final images = <EditorImage>[];
+    for (final _PhotoInfo photoInfo in photoInfos) {
+      if (photoInfo.extension.toLowerCase() == '.pdf') {
+        triedToPickPdf = true;
+        continue;
+      } else if (photoInfo.extension.toLowerCase() == '.svg') {
+        images.add(
           SvgEditorImage(
             id: coreInfo.nextImageId++,
             svgString: utf8.decode(photoInfo.bytes),
@@ -1202,8 +1304,10 @@ class EditorState extends State<Editor> {
             onMiscChange: autosaveAfterDelay,
             onLoad: () => setState(() {}),
             assetCache: coreInfo.assetCache,
-          )
-        else
+          ),
+        );
+      } else {
+        images.add(
           PngEditorImage(
             id: coreInfo.nextImageId++,
             extension: photoInfo.extension,
@@ -1216,25 +1320,41 @@ class EditorState extends State<Editor> {
             onLoad: () => setState(() {}),
             assetCache: coreInfo.assetCache,
           ),
-    ];
+        );
+      }
+    }
 
-    history.recordChange(
-      EditorHistoryItem(
-        type: .draw,
-        pageIndex: currentPageIndex,
-        strokes: [],
-        images: images,
-      ),
-    );
-    createPage(currentPageIndex);
-    coreInfo.pages[currentPageIndex].images.addAll(images);
-    autosaveAfterDelay();
+    if (images.isNotEmpty) {
+      // use the Select tool so that the user can move the new image
+      currentTool = Select.currentSelect;
+
+      history.recordChange(HistoricAdd(strokes: const [], images: images));
+      createPage(currentPageIndex);
+      coreInfo.pages[currentPageIndex].images.addAll(images);
+      autosaveAfterDelay();
+    }
+
+    if (triedToPickPdf && mounted) {
+      await showDialog(
+        context: context,
+        builder: (context) => AdaptiveAlertDialog(
+          title: Text(t.editor.photoPdfError.title),
+          content: Text(t.editor.photoPdfError.message),
+          actions: [
+            CupertinoDialogAction(
+              child: Text(t.common.done),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ],
+        ),
+      );
+    }
 
     return images.length;
   }
 
   Future<List<_PhotoInfo>> _pickPhotosWithFilePicker() async {
-    final FilePickerResult? result = await FilePicker.pickFiles(
+    final List<PlatformFile> files = await FilePicker.pickFiles(
       type: FileType.custom,
       // Taken from
       // https://github.com/brendan-duncan/image/blob/main/doc/formats.md
@@ -1254,16 +1374,18 @@ class EditorState extends State<Editor> {
         'psd',
         'exr',
       ],
-      allowMultiple: true,
-      withData: true,
     );
-    if (result == null) return const [];
+    if (files.isEmpty) return const [];
 
-    return [
-      for (final PlatformFile file in result.files)
-        if (file.bytes != null && file.extension != null)
-          (bytes: file.bytes!, extension: '.${file.extension}'),
-    ];
+    return Future.wait([
+      for (final file in files)
+        () async {
+          final extension = p.extension(file.path ?? file.name);
+          if (extension.isEmpty) return null;
+          final bytes = await file.readAsBytes();
+          return _PhotoInfo(bytes, extension);
+        }(),
+    ]).then((list) => list.nonNulls.toList());
   }
 
   /// Prompts the user to pick a PDF to import.
@@ -1272,33 +1394,35 @@ class EditorState extends State<Editor> {
     if (coreInfo.readOnly) return false;
     if (!Editor.canRasterPdf) return false;
 
-    final FilePickerResult? result = await FilePicker.pickFiles(
+    final file = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['pdf'],
-      allowMultiple: false,
-      withData: false,
     );
-    if (result == null) return false;
+    if (file == null) return false;
 
-    final PlatformFile file = result.files.single;
     return importPdfFromFilePath(file.path!);
   }
 
   Future<bool> importPdfFromFilePath(String path) async {
     final pdfDocument = await coreInfo.assetCache.pdfDocumentCache.load(path);
+    if (pdfDocument.pages.isEmpty) {
+      return false;
+    }
 
-    final emptyPage = coreInfo.pages.removeLast();
-    assert(emptyPage.isEmpty);
+    // insert before the empty page
+    final startPageIndex = coreInfo.pages.length - 1;
+    final newPages = <EditorPage>[];
 
     for (final pdfPage in pdfDocument.pages) {
       assert(pdfPage.pageNumber >= 1, 'pdfrx page numbers start at 1');
 
-      // resize to [defaultWidth] to keep pen sizes consistent
-      final pageSize = Size(
-        EditorPage.defaultWidth,
-        EditorPage.defaultWidth * pdfPage.height / pdfPage.width,
+      // Resize to a similar size to other pages
+      final pageSize = EditorPage.normalizePageSize(
+        pdfPage.width,
+        pdfPage.height,
       );
 
+      final pageIndex = coreInfo.pages.length - 1;
       final page = EditorPage(
         size: pageSize,
         backgroundImage: PdfEditorImage(
@@ -1306,7 +1430,7 @@ class EditorState extends State<Editor> {
           pdfBytes: null,
           pdfFile: File(path),
           pdfPage: pdfPage.pageNumber - 1,
-          pageIndex: coreInfo.pages.length,
+          pageIndex: pageIndex,
           pageSize: pageSize,
           naturalSize: pdfPage.size,
           onMoveImage: onMoveImage,
@@ -1316,20 +1440,15 @@ class EditorState extends State<Editor> {
           assetCache: coreInfo.assetCache,
         ),
       );
-      coreInfo.pages.add(page);
-      // TODO(adil192): Group multiple pages into one atomic change
-      history.recordChange(
-        EditorHistoryItem(
-          type: .insertPage,
-          pageIndex: coreInfo.pages.length - 1,
-          strokes: const [],
-          images: const [],
-          page: page,
-        ),
-      );
+      coreInfo.pages.insert(pageIndex, page);
+      listenToQuillChanges(page.quill, pageIndex);
+      newPages.add(page);
     }
 
-    coreInfo.pages.add(emptyPage);
+    history.recordChange(
+      HistoricMultiplePageInsert(pageIndex: startPageIndex, pages: newPages),
+    );
+
     if (mounted) setState(() {});
 
     autosaveAfterDelay();
@@ -1359,27 +1478,25 @@ class EditorState extends State<Editor> {
     for (final format in formats.keys) {
       if (!reader.canProvide(format)) continue;
       final progress = reader.getFile(format, (file) async {
-        final stream = file.getStream();
-        final List<int> bytes = [];
-        await for (final chunk in stream) {
-          bytes.addAll(chunk);
+        final builder = BytesBuilder(copy: false);
+        await for (final chunk in file.getStream()) {
+          builder.add(chunk);
         }
+
+        final bytes = builder.takeBytes();
         if (bytes.isEmpty) {
           log.warning('Pasted empty file: $file (${formats[format]})');
           return;
         }
 
-        String extension;
+        final String extension;
         if (file.fileName != null) {
           extension = file.fileName!.substring(file.fileName!.lastIndexOf('.'));
         } else {
           extension = formats[format]!;
         }
 
-        photoInfos.add((
-          bytes: Uint8List.fromList(bytes),
-          extension: extension,
-        ));
+        photoInfos.add(_PhotoInfo(bytes, extension));
       });
       if (progress != null) progresses.add(progress);
     }
@@ -1409,7 +1526,7 @@ class EditorState extends State<Editor> {
     if (!context.mounted) return;
     await FileManager.exportFile(
       '${coreInfo.fileName}.sba',
-      sba,
+      Uint8List.fromList(sba),
       context: context,
     );
   }
@@ -1454,8 +1571,8 @@ class EditorState extends State<Editor> {
     final colorScheme = ColorScheme.of(context);
     final platform = Theme.of(context).platform;
     final isToolbarVertical =
-        stows.editorToolbarAlignment.value == AxisDirection.left ||
-        stows.editorToolbarAlignment.value == AxisDirection.right;
+        stows.editorToolbarAlignment.value == .left ||
+        stows.editorToolbarAlignment.value == .right;
 
     final Widget canvas = CanvasGestureDetector(
       key: _canvasGestureDetectorKey,
@@ -1502,15 +1619,13 @@ class EditorState extends State<Editor> {
     );
 
     final Widget toolbar = Collapsible(
-      axis: isToolbarVertical
-          ? CollapsibleAxis.horizontal
-          : CollapsibleAxis.vertical,
+      axis: isToolbarVertical ? .horizontal : .vertical,
       collapsed:
           DynamicMaterialApp.isFullscreen &&
           !stows.editorToolbarShowInFullscreen.value,
       maintainState: true,
       child: SafeArea(
-        bottom: stows.editorToolbarAlignment.value != AxisDirection.up,
+        bottom: stows.editorToolbarAlignment.value != .up,
         child: Toolbar(
           readOnly: coreInfo.readOnly,
           setTool: _setTool,
@@ -1547,9 +1662,7 @@ class EditorState extends State<Editor> {
               );
 
               history.recordChange(
-                EditorHistoryItem(
-                  type: .draw,
-                  pageIndex: select.selectResult.pageIndex,
+                HistoricAdd(
                   strokes: duplicatedStrokes,
                   images: duplicatedImages,
                 ),
@@ -1578,12 +1691,7 @@ class EditorState extends State<Editor> {
               select.unselect();
 
               history.recordChange(
-                EditorHistoryItem(
-                  type: .erase,
-                  pageIndex: strokes.first.pageIndex,
-                  strokes: strokes,
-                  images: images,
-                ),
+                HistoricDelete(strokes: strokes, images: images),
               );
               autosaveAfterDelay();
             });
@@ -1604,9 +1712,9 @@ class EditorState extends State<Editor> {
                 if (select.doneSelecting) {
                   final strokes = select.selectResult.strokes;
 
-                  final colorChange = <Stroke, Change<Color>>{};
+                  final colorChanges = <Stroke, Change<Color>>{};
                   for (final stroke in strokes) {
-                    colorChange[stroke] = Change(
+                    colorChanges[stroke] = Change(
                       previous: stroke.color,
                       current: color,
                     );
@@ -1614,12 +1722,9 @@ class EditorState extends State<Editor> {
                   }
 
                   history.recordChange(
-                    EditorHistoryItem(
-                      type: .changeColor,
+                    HistoricColorChange(
                       pageIndex: strokes.first.pageIndex,
-                      strokes: strokes,
-                      colorChange: colorChange,
-                      images: [],
+                      colorChanges: colorChanges,
                     ),
                   );
                   autosaveAfterDelay();
@@ -1664,16 +1769,21 @@ class EditorState extends State<Editor> {
 
     final Widget body;
     if (isToolbarVertical) {
+      final editorToolbarAlignment = stows.editorToolbarAlignment.value;
       body = Row(
-        textDirection: stows.editorToolbarAlignment.value == AxisDirection.left
-            ? .ltr
-            : .rtl,
+        textDirection: editorToolbarAlignment == .left ? .ltr : .rtl,
         children: [
           toolbar,
           Expanded(
             child: Column(
               children: [
-                Expanded(child: canvas),
+                Expanded(
+                  child: SafeArea(
+                    left: editorToolbarAlignment != .left,
+                    right: editorToolbarAlignment != .right,
+                    child: canvas,
+                  ),
+                ),
                 readonlyBanner,
               ],
             ),
@@ -1681,13 +1791,17 @@ class EditorState extends State<Editor> {
         ],
       );
     } else {
+      final editorToolbarAlignment = stows.editorToolbarAlignment.value;
       body = Column(
-        verticalDirection:
-            stows.editorToolbarAlignment.value == AxisDirection.up
-            ? VerticalDirection.up
-            : VerticalDirection.down,
+        verticalDirection: editorToolbarAlignment == .up ? .up : .down,
         children: [
-          Expanded(child: canvas),
+          Expanded(
+            child: SafeArea(
+              top: editorToolbarAlignment != .up,
+              bottom: editorToolbarAlignment != .down,
+              child: canvas,
+            ),
+          ),
           toolbar,
           readonlyBanner,
         ],
@@ -1831,15 +1945,9 @@ class EditorState extends State<Editor> {
         coreInfo.backgroundPattern = pattern;
         stows.lastBackgroundPattern.value = pattern;
         history.recordChange(
-          EditorHistoryItem(
-            type: .backgroundPattern,
+          HistoricBackgroundPatternChange(
             pageIndex: currentPageIndex,
-            backgroundPatternChange: Change(
-              previous: previous,
-              current: pattern,
-            ),
-            strokes: [],
-            images: [],
+            change: Change(previous: previous, current: pattern),
           ),
         );
         autosaveAfterDelay();
@@ -1976,13 +2084,7 @@ class EditorState extends State<Editor> {
         coreInfo.pages.insert(pageIndex + 1, newPage);
         listenToQuillChanges(newPage.quill, pageIndex + 1);
         history.recordChange(
-          EditorHistoryItem(
-            type: .insertPage,
-            pageIndex: pageIndex,
-            strokes: const [],
-            images: const [],
-            page: newPage,
-          ),
+          HistoricPageInsert(pageIndex: pageIndex + 1, page: newPage),
         );
         autosaveAfterDelay();
       }),
@@ -1992,13 +2094,7 @@ class EditorState extends State<Editor> {
         final page = coreInfo.pages.removeAt(pageIndex);
         createPage(pageIndex - 1);
         history.recordChange(
-          EditorHistoryItem(
-            type: .deletePage,
-            pageIndex: pageIndex,
-            strokes: const [],
-            images: const [],
-            page: page,
-          ),
+          HistoricPageDelete(pageIndex: pageIndex, page: page),
         );
         autosaveAfterDelay();
       }),
@@ -2012,13 +2108,7 @@ class EditorState extends State<Editor> {
     coreInfo.pages.insert(pageIndex + 1, page);
     listenToQuillChanges(page.quill, pageIndex + 1);
     history.recordChange(
-      EditorHistoryItem(
-        type: .insertPage,
-        pageIndex: pageIndex + 1,
-        strokes: const [],
-        images: const [],
-        page: page,
-      ),
+      HistoricPageInsert(pageIndex: pageIndex + 1, page: page),
     );
     autosaveAfterDelay();
   });
@@ -2033,12 +2123,7 @@ class EditorState extends State<Editor> {
       page.images.clear();
       removeExcessPages();
       history.recordChange(
-        EditorHistoryItem(
-          type: .erase,
-          pageIndex: pageIndex,
-          strokes: removedStrokes,
-          images: removedImages,
-        ),
+        HistoricDelete(strokes: removedStrokes, images: removedImages),
       );
       autosaveAfterDelay();
     });
@@ -2057,12 +2142,7 @@ class EditorState extends State<Editor> {
       }
       removeExcessPages();
       history.recordChange(
-        EditorHistoryItem(
-          type: .erase,
-          pageIndex: 0,
-          strokes: removedStrokes,
-          images: removedImages,
-        ),
+        HistoricDelete(strokes: removedStrokes, images: removedImages),
       );
     });
     autosaveAfterDelay();

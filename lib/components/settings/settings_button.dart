@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SettingsButton extends StatelessWidget {
-  const SettingsButton({
+  const new({
     super.key,
     required this.title,
     this.subtitle,

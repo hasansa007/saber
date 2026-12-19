@@ -2,17 +2,16 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:perfect_freehand/perfect_freehand.dart';
 import 'package:saber/components/home/home_layout_button.dart';
 import 'package:saber/components/home/sort_button.dart';
 import 'package:saber/components/navbar/responsive_navbar.dart';
-import 'package:saber/components/settings/nextcloud_profile.dart';
 import 'package:saber/data/apple_pencil_gesture_action.dart';
 import 'package:saber/data/codecs/base64_codec.dart';
-import 'package:saber/data/codecs/quota_codec.dart';
 import 'package:saber/data/flavor_config.dart';
+import 'package:saber/data/quota.dart';
 import 'package:saber/data/sentry/sentry_consent.dart';
 import 'package:saber/data/tools/highlighter.dart';
 import 'package:saber/data/tools/pen.dart';
@@ -29,7 +28,7 @@ var _isOnMainIsolate = false;
 final stows = Stows();
 
 class Stows {
-  Stows() {
+  new() {
     recentColorsLength.addListener(() {
       // truncate if needed
       while (recentColorsLength.value < recentColorsPositioned.value.length) {
@@ -449,7 +448,7 @@ class TransformedStow<T_in, T_out> extends Stow<dynamic, T_out, dynamic> {
   @override
   set value(T_out value) => parent.value = reverseTransform(value);
 
-  TransformedStow(this.parent, this.transform, this.reverseTransform)
+  new(this.parent, this.transform, this.reverseTransform)
     : super(parent.key, transform(parent.defaultValue), volatile: true) {
     parent.addListener(notifyListeners);
   }

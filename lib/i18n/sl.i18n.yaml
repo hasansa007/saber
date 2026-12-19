@@ -253,6 +253,7 @@ profile:
       Dotakni se gumba "@:profile.quickLinks.deleteAccount" zgoraj in se po potrebi prijavi.
       Če uporabljaš uradni strežnik Saber, bo tvoj račun izbrisan po 1 tednu odloga. V tem času me lahko kontaktiraš na adilhanney@disroot.org, da prekličeš izbris.
       Če uporabljaš strežnik drugega ponudnika, morda ni možnosti za izbris tvojega računa: za več informacij preberi politiko zasebnosti strežnika.
+  quotaUsageUncapped(OUTDATED): Uporabljate $used
 appInfo:
   licenseNotice: |-
     Saber  Avtorske pravice © 2022-$buildYear  Adil Hanney
@@ -354,6 +355,9 @@ editor:
       staffs: Črtovje
       tablature: Tablatura
       cornell: Cornell
+  photoPdfError:
+    title(OUTDATED): Napaka
+    message(OUTDATED): "Datovni datoteke se ne more dodati jako obrázek. Použij \"@:editor.menu.import > PDF\" pro to."
   readOnlyBanner:
     title: Način samo za branje
     watchingServer: Trenutno spremljaš posodobitve na strežniku. Urejanje v tem načinu je onemogočeno.
@@ -363,7 +367,7 @@ editor:
     subtitle: Urejanje tega zapiska lahko povzroči izgubo nekaterih informacij. Ali želiš to prezreti in vseeno urejati?
     allowEditing: Dovoli urejanje
   quill:
-    typeSomething: Tukaj nekaj vtipkaj...
+    typeSomething: Tukaj nekaj vtipkaj…
   hud:
     unlockZoom: Odkleni povečavo
     lockZoom: Zakleni povečavo
@@ -373,4 +377,4 @@ editor:
     lockAxisAlignedPan: Zakleni premikanje na vodoravno ali navpično
   pages: Strani
   untitled: Neimenovano
-  needsToSaveBeforeExiting: Shranjevanje sprememb... Urejevalnik lahko varno zapustiš, ko bo končano
+  needsToSaveBeforeExiting: Shranjevanje sprememb… Urejevalnik lahko varno zapustiš, ko bo končano

@@ -1,11 +1,11 @@
 import 'dart:io';
 
 import 'package:collapsible/collapsible.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/navbar/responsive_navbar.dart';
 import 'package:saber/components/settings/app_info.dart';
 import 'package:saber/components/settings/nextcloud_profile.dart';
@@ -34,9 +34,7 @@ import 'package:saber/data/tools/shape_pen.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:stow/stow.dart';
 
-class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key});
-
+class const SettingsPage({super.key}) extends StatefulWidget {
   @override
   State<SettingsPage> createState() => _SettingsPageState();
 
@@ -212,7 +210,7 @@ class _SettingsPageState extends State<SettingsPage> {
             padding: const .only(bottom: 8),
             sliver: SliverAppBar(
               collapsedHeight: kToolbarHeight,
-              expandedHeight: 200,
+              expandedHeight: platform.isMaterialNative ? 200 : null,
               pinned: true,
               scrolledUnderElevation: 1,
               flexibleSpace: FlexibleSpaceBar(
@@ -457,7 +455,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   builder: (context, hideFingerDrawing, _) {
                     return Collapsible(
                       collapsed: hideFingerDrawing,
-                      axis: CollapsibleAxis.vertical,
+                      axis: .vertical,
                       child: SettingsSwitch(
                         title: t
                             .settings
@@ -682,7 +680,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                   Collapsible(
                     collapsed: !stows.shouldCheckForUpdates.value,
-                    axis: CollapsibleAxis.vertical,
+                    axis: .vertical,
                     child: SettingsSwitch(
                       title: t.settings.prefLabels.shouldAlwaysAlertForUpdates,
                       subtitle: t

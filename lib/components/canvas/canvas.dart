@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:one_dollar_unistroke_recognizer/one_dollar_unistroke_recognizer.dart';
 import 'package:onyxsdk_pen/onyxsdk_pen.dart';
 import 'package:saber/components/canvas/_stroke.dart';
@@ -12,7 +12,7 @@ import 'package:saber/data/tools/select.dart';
 import 'package:sbn/tool_id.dart';
 
 class Canvas extends StatelessWidget {
-  const Canvas({
+  const new({
     super.key,
     required this.path,
     required this.page,

@@ -15,7 +15,7 @@ class PdfEditorImage extends EditorImage {
 
   static final log = Logger('PdfEditorImage');
 
-  PdfEditorImage({
+  new({
     required super.id,
     required super.assetCache,
     required this.pdfBytes,
@@ -43,7 +43,7 @@ class PdfEditorImage extends EditorImage {
        ),
        super(extension: '.pdf', srcRect: .zero);
 
-  factory PdfEditorImage.fromJson(
+  factory fromJson(
     Map<String, dynamic> json, {
     required List<Uint8List>? inlineAssets,
     bool isThumbnail = false,
@@ -72,6 +72,15 @@ class PdfEditorImage extends EditorImage {
       pdfBytes = Uint8List(0);
     }
 
+    int? pdfPage = json['pdfi'];
+    if (pdfPage == null) {
+      log.warning(
+        'fromJson: missing pdfPage. '
+        'This may have been caused by https://github.com/saber-notes/saber/issues/1689.',
+      );
+      pdfPage = 0;
+    }
+
     return PdfEditorImage(
       id:
           json['id'] ??
@@ -79,7 +88,7 @@ class PdfEditorImage extends EditorImage {
       assetCache: assetCache,
       pdfBytes: pdfBytes,
       pdfFile: pdfFile,
-      pdfPage: json['pdfi'],
+      pdfPage: pdfPage,
       pageIndex: json['i'] ?? 0,
       pageSize: .infinite,
       invertible: json['v'] ?? true,
@@ -103,13 +112,11 @@ class PdfEditorImage extends EditorImage {
   @override
   Map<String, dynamic> toJson(OrderedAssetCache assets) {
     final json = super.toJson(assets);
-
-    // remove non-pdf fields
-    json.remove('t'); // thumbnail bytes
     assert(!json.containsKey('a'));
-    assert(!json.containsKey('b'));
 
-    json['a'] = assets.add(pdfFile ?? pdfBytes!);
+    json['a'] = pdfFile != null
+        ? assets.addFile(pdfFile!)
+        : assets.addBytes(pdfBytes!);
     json['pdfi'] = pdfPage;
 
     return json;

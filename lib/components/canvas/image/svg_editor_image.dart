@@ -9,7 +9,7 @@ class SvgEditorImage extends EditorImage {
   @Deprecated('Use the file directly instead')
   AssetCache get assetCache => super.assetCache;
 
-  SvgEditorImage({
+  new({
     required super.id,
     required super.assetCache,
     required String? svgString,
@@ -39,7 +39,7 @@ class SvgEditorImage extends EditorImage {
     }
   }
 
-  factory SvgEditorImage.fromJson(
+  factory fromJson(
     Map<String, dynamic> json, {
     required List<Uint8List>? inlineAssets,
     bool isThumbnail = false,
@@ -104,14 +104,12 @@ class SvgEditorImage extends EditorImage {
   @override
   Map<String, dynamic> toJson(OrderedAssetCache assets) {
     final json = super.toJson(assets);
-
-    // remove non-svg fields
-    json.remove('t'); // thumbnail bytes
     assert(!json.containsKey('a'));
-    assert(!json.containsKey('b'));
 
-    final svgData = _extractSvg();
-    json['a'] = assets.add(svgData.string ?? svgData.file!);
+    final (string: svgString, file: svgFile) = _extractSvg();
+    json['a'] = svgString != null
+        ? assets.addString(svgString)
+        : assets.addFile(svgFile!);
 
     return json;
   }

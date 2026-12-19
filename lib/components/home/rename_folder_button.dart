@@ -1,11 +1,11 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/theming/adaptive_alert_dialog.dart';
 import 'package:saber/components/theming/adaptive_text_field.dart';
 import 'package:saber/i18n/strings.g.dart';
 
 class RenameFolderButton extends StatelessWidget {
-  const RenameFolderButton({
+  const new({
     super.key,
     required this.folderName,
     required this.doesFolderExist,
@@ -39,9 +39,7 @@ class RenameFolderButton extends StatelessWidget {
 }
 
 class _RenameFolderDialog extends StatefulWidget {
-  const _RenameFolderDialog({
-    // ignore: unused_element_parameter
-    super.key,
+  const new({
     required this.folderName,
     required this.doesFolderExist,
     required this.renameFolder,

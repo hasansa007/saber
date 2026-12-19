@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/theming/adaptive_toggle_buttons.dart';
 import 'package:saber/components/theming/uni_icon.dart';
 import 'package:saber/pages/home/settings.dart';
@@ -7,7 +7,7 @@ import 'package:stow/stow.dart';
 import 'package:yaru/yaru.dart';
 
 class SettingsDropdown<T> extends StatefulWidget {
-  const SettingsDropdown({
+  const new({
     super.key,
     required this.title,
     this.subtitle,

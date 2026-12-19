@@ -23,7 +23,7 @@ import 'package:share_plus/share_plus.dart';
 /// A collection of cross-platform utility functions for working with a virtual file system.
 class FileManager {
   // disable constructor
-  FileManager._();
+  new _();
 
   static final log = Logger('FileManager');
 
@@ -286,7 +286,7 @@ class FileManager {
 
   static Future exportFile(
     String fileName,
-    List<int> bytes, {
+    Uint8List bytes, {
     bool isImage = false,
     required BuildContext context,
   }) async {
@@ -332,16 +332,11 @@ class FileManager {
       }
     } else {
       // desktop, open save-as dialog
-      final outputFile = await FilePicker.saveFile(
+      await FilePicker.saveFile(
         fileName: fileName,
         initialDirectory: (await getDownloadsDirectory())?.path,
-        type: FileType.custom,
-        allowedExtensions: [fileName.split('.').last],
+        bytes: bytes,
       );
-      if (outputFile != null) {
-        final file = File(outputFile);
-        await file.writeAsBytes(bytes);
-      }
     }
 
     // delete temp file if it isn't null
@@ -633,18 +628,19 @@ class FileManager {
 
     switch (sortMetric) {
       case .nameAToZ:
-        files.sortBy((child) => child);
+        directories.sort();
+        files.sort();
       case .nameZToA:
-        files.sortByCompare(
-          (child) => child,
-          (child, other) => -child.compareTo(other),
-        );
+        directories.sort((child, other) => -child.compareTo(other));
+        files.sort((child, other) => -child.compareTo(other));
       case .lastModifiedNewToOld:
+        directories.sort();
         files.sortByCompare(
           (child) => lastModified(directory + child + Editor.extension),
           (date, other) => -date.compareTo(other),
         );
       case .lastModifiedOldToNew:
+        directories.sort();
         files.sortBy(
           (child) => lastModified(directory + child + Editor.extension),
         );
@@ -907,9 +903,8 @@ class FileManager {
   static Future _createFileDirectory(String filePath) async {
     assert(filePath.contains('/'), 'filePath must be a path, not a file name');
     final parentDirectory = filePath.substring(0, filePath.lastIndexOf('/'));
-    await Directory(
-      documentsDirectory + parentDirectory,
-    ).create(recursive: true);
+    await Directory(documentsDirectory + parentDirectory)
+        .create(recursive: true);
   }
 
   static Future _renameReferences(String fromPath, String toPath) async {
@@ -955,7 +950,7 @@ class DirectoryChildren {
   final List<String> directories;
   final List<String> files;
 
-  DirectoryChildren(this.directories, this.files);
+  new(this.directories, this.files);
 
   bool onlyOneChild() => directories.length + files.length <= 1;
 
@@ -969,5 +964,5 @@ class FileOperation {
   final FileOperationType type;
   final String filePath;
 
-  const FileOperation(this.type, this.filePath);
+  const new(this.type, this.filePath);
 }

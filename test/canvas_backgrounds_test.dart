@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/canvas/_canvas_background_painter.dart';
 import 'package:sbn/canvas_background_pattern.dart';
 
@@ -38,8 +38,7 @@ void _testPatternWithLineHeight(
       expect(
         elements,
         isNotEmpty,
-        reason:
-            'Elements should be returned for patterns other than the none pattern',
+        reason: 'Elements should be returned for patterns other than the none pattern',
       );
     }
 

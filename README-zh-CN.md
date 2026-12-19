@@ -30,7 +30,8 @@
 [中文 (简体中文, 中国)](https://github.com/saber-notes/saber/blob/main/README-zh-CN.md) |
 [中文 (繁體, 台灣)](https://github.com/saber-notes/saber/blob/main/README-zh-TW.md) |
 [العربية](https://github.com/saber-notes/saber/blob/main/README-ar.md) |
-[Tiếng Việt](https://github.com/saber-notes/saber/blob/main/README-vi.md)
+[Tiếng Việt](https://github.com/saber-notes/saber/blob/main/README-vi.md) |
+[Bahasa Indonesia](https://github.com/saber-notes/saber/blob/main/README-id.md)
 
 Saber 是一款专为手写而设计的笔记应用。
 
@@ -117,8 +118,8 @@ Saber 可以满足您整理笔记的一切需求。您可以随心所欲地创�
 [google_play]: https://play.google.com/store/apps/details?id=com.adilhanney.saber
 [snap]: https://snapcraft.io/saber
 [app_store]: https://apps.apple.com/us/app/saber/id1671523739
-[download_windows]: https://github.com/saber-notes/saber/releases/download/v1.35.0/SaberInstaller_v1.35.0.exe
-[download_appimage]: https://github.com/saber-notes/saber/releases/download/v1.35.0/Saber-1.35.0-x86_64.AppImage
+[download_windows]: https://github.com/saber-notes/saber/releases/download/v1.38.0/SaberInstaller_v1.38.0.exe
+[download_appimage]: https://github.com/saber-notes/saber/releases/download/v1.38.0/Saber-1.38.0-x86_64.AppImage
 
 [nextcloud]: https://nc.saber.adil.hanney.org/
 

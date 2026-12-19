@@ -16,7 +16,7 @@ class TranslationsDe extends Translations with BaseTranslations<AppLocale, Trans
 	/// Constructing via the enum [AppLocale.build] is preferred.
 	TranslationsDe({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<AppLocale, Translations>? meta})
 		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
-		  $meta = meta ?? TranslationMetadata(
+		  _meta = meta ?? TranslationMetadata(
 		    locale: AppLocale.de,
 		    overrides: overrides ?? {},
 		    cardinalResolver: cardinalResolver,
@@ -25,7 +25,8 @@ class TranslationsDe extends Translations with BaseTranslations<AppLocale, Trans
 		  super(cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver);
 
 	/// Metadata for the translations of <de>.
-	@override final TranslationMetadata<AppLocale, Translations> $meta;
+	final TranslationMetadata<AppLocale, Translations> _meta;
+	@override TranslationMetadata<AppLocale, Translations> get $meta => _meta;
 
 	late final TranslationsDe _root = this; // ignore: unused_field
 
@@ -180,6 +181,7 @@ class _Translations$profile$de extends Translations$profile$en {
 		_Translations$profile$faq$2$de._(_root),
 		_Translations$profile$faq$3$de._(_root),
 	];
+	@override String quotaUsageUncapped({required Object used}) => 'Du verwendest ${used}';
 }
 
 // Path: appInfo
@@ -223,13 +225,14 @@ class _Translations$editor$de extends Translations$editor$en {
 	@override late final _Translations$editor$imageOptions$de imageOptions = _Translations$editor$imageOptions$de._(_root);
 	@override late final _Translations$editor$selectionBar$de selectionBar = _Translations$editor$selectionBar$de._(_root);
 	@override late final _Translations$editor$menu$de menu = _Translations$editor$menu$de._(_root);
+	@override late final _Translations$editor$photoPdfError$de photoPdfError = _Translations$editor$photoPdfError$de._(_root);
 	@override late final _Translations$editor$readOnlyBanner$de readOnlyBanner = _Translations$editor$readOnlyBanner$de._(_root);
 	@override late final _Translations$editor$versionTooNew$de versionTooNew = _Translations$editor$versionTooNew$de._(_root);
 	@override late final _Translations$editor$quill$de quill = _Translations$editor$quill$de._(_root);
 	@override late final _Translations$editor$hud$de hud = _Translations$editor$hud$de._(_root);
 	@override String get pages => 'Seiten';
 	@override String get untitled => 'Unbenannt';
-	@override String get needsToSaveBeforeExiting => 'Deine Änderungen werden noch gespeichert... Warte einen Moment, um Datenverluste zu vermeiden.';
+	@override String get needsToSaveBeforeExiting => 'Deine Änderungen werden noch gespeichert… Warte einen Moment, um Datenverluste zu vermeiden.';
 }
 
 // Path: home.tabs
@@ -381,8 +384,8 @@ class _Translations$home$sort$de extends Translations$home$sort$en {
 	// Translations
 	@override String get sortBy => 'Sortieren nach';
 	@override String get nameAToZ => 'Name (A-Z)';
-	@override String get nameZToA => 'Name (A-Z)';
-	@override String get lastModifiedNewToOld => 'Bearbeitet (Neuestes zuerst)';
+	@override String get nameZToA => 'Name (Z-A)';
+	@override String get lastModifiedNewToOld => 'Bearbeitet (Neueste zuerst)';
 	@override String get lastModifiedOldToNew => 'Bearbeitet (Älteste zuerst)';
 }
 
@@ -793,6 +796,17 @@ class _Translations$editor$menu$de extends Translations$editor$menu$en {
 	@override late final _Translations$editor$menu$bgPatterns$de bgPatterns = _Translations$editor$menu$bgPatterns$de._(_root);
 }
 
+// Path: editor.photoPdfError
+class _Translations$editor$photoPdfError$de extends Translations$editor$photoPdfError$en {
+	_Translations$editor$photoPdfError$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Fehler';
+	@override String get message => 'PDF-Dateien können nicht als Bild hinzugefügt werden. Nutze dafür "${_root.editor.menu.import} > PDF".';
+}
+
 // Path: editor.readOnlyBanner
 class _Translations$editor$readOnlyBanner$de extends Translations$editor$readOnlyBanner$en {
 	_Translations$editor$readOnlyBanner$de._(TranslationsDe root) : this._root = root, super.internal(root);
@@ -824,7 +838,7 @@ class _Translations$editor$quill$de extends Translations$editor$quill$en {
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String get typeSomething => 'Hier tippen...';
+	@override String get typeSomething => 'Hier tippen…';
 }
 
 // Path: editor.hud

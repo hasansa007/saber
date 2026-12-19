@@ -1,9 +1,10 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:logging/logging.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/theming/adaptive_icon.dart';
+import 'package:saber/components/theming/saber_theme.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:sbn/font_fallbacks.dart';
 
@@ -40,9 +41,7 @@ class _LogsHistory extends ChangeNotifier {
   }
 }
 
-class LogsPage extends StatelessWidget {
-  const LogsPage({super.key});
-
+class const LogsPage({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -55,7 +54,7 @@ class LogsPage extends StatelessWidget {
             slivers: [
               SliverAppBar(
                 collapsedHeight: kToolbarHeight,
-                expandedHeight: 200,
+                expandedHeight: theme.platform.isMaterialNative ? 200 : null,
                 pinned: true,
                 scrolledUnderElevation: 1,
                 flexibleSpace: FlexibleSpaceBar(
@@ -165,7 +164,7 @@ class LogsPage extends StatelessWidget {
 }
 
 class _LogsItem extends StatelessWidget {
-  const _LogsItem({required this.record});
+  const new({required this.record});
 
   final LogRecord record;
 
@@ -189,7 +188,7 @@ class _LogsItem extends StatelessWidget {
           ColoredBox(
             color: const Color(0xCC000000),
             child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
+              scrollDirection: .horizontal,
               child: Text(
                 record.stackTrace.toString(),
                 style: const TextStyle(
@@ -208,7 +207,7 @@ class _LogsItem extends StatelessWidget {
 }
 
 class _LogLevel extends StatelessWidget {
-  const _LogLevel({required this.level});
+  const new({required this.level});
 
   final Level level;
 

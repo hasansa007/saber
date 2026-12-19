@@ -16,7 +16,7 @@ class TranslationsZhHansCn extends Translations with BaseTranslations<AppLocale,
 	/// Constructing via the enum [AppLocale.build] is preferred.
 	TranslationsZhHansCn({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<AppLocale, Translations>? meta})
 		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
-		  $meta = meta ?? TranslationMetadata(
+		  _meta = meta ?? TranslationMetadata(
 		    locale: AppLocale.zhHansCn,
 		    overrides: overrides ?? {},
 		    cardinalResolver: cardinalResolver,
@@ -25,7 +25,8 @@ class TranslationsZhHansCn extends Translations with BaseTranslations<AppLocale,
 		  super(cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver);
 
 	/// Metadata for the translations of <zh-Hans-CN>.
-	@override final TranslationMetadata<AppLocale, Translations> $meta;
+	final TranslationMetadata<AppLocale, Translations> _meta;
+	@override TranslationMetadata<AppLocale, Translations> get $meta => _meta;
 
 	late final TranslationsZhHansCn _root = this; // ignore: unused_field
 
@@ -171,6 +172,7 @@ class Translations$profile$zh_Hans_CN extends Translations$profile$en {
 	@override String get title => '我的用户资料';
 	@override String get logout => '注销';
 	@override String quotaUsage({required Object used, required Object total, required Object percent}) => '您已使用 ${used}，共 ${total}（${percent}%）';
+	@override String quotaUsageUncapped({required Object used}) => '你正在使用${used}';
 	@override String get connectedTo => '连接到';
 	@override late final Translations$profile$quickLinks$zh_Hans_CN quickLinks = Translations$profile$quickLinks$zh_Hans_CN.internal(_root);
 	@override String get faqTitle => '常见问题解答';
@@ -223,13 +225,14 @@ class Translations$editor$zh_Hans_CN extends Translations$editor$en {
 	@override late final Translations$editor$imageOptions$zh_Hans_CN imageOptions = Translations$editor$imageOptions$zh_Hans_CN.internal(_root);
 	@override late final Translations$editor$selectionBar$zh_Hans_CN selectionBar = Translations$editor$selectionBar$zh_Hans_CN.internal(_root);
 	@override late final Translations$editor$menu$zh_Hans_CN menu = Translations$editor$menu$zh_Hans_CN.internal(_root);
+	@override late final Translations$editor$photoPdfError$zh_Hans_CN photoPdfError = Translations$editor$photoPdfError$zh_Hans_CN.internal(_root);
 	@override late final Translations$editor$readOnlyBanner$zh_Hans_CN readOnlyBanner = Translations$editor$readOnlyBanner$zh_Hans_CN.internal(_root);
 	@override late final Translations$editor$versionTooNew$zh_Hans_CN versionTooNew = Translations$editor$versionTooNew$zh_Hans_CN.internal(_root);
 	@override late final Translations$editor$quill$zh_Hans_CN quill = Translations$editor$quill$zh_Hans_CN.internal(_root);
 	@override late final Translations$editor$hud$zh_Hans_CN hud = Translations$editor$hud$zh_Hans_CN.internal(_root);
 	@override String get pages => '页面';
 	@override String get untitled => '未命名';
-	@override String get needsToSaveBeforeExiting => '正在保存您的更改... 完成后您可以安全地退出编辑器';
+	@override String get needsToSaveBeforeExiting => '正在保存您的更改… 完成后您可以安全地退出编辑器';
 }
 
 // Path: home.tabs
@@ -379,11 +382,11 @@ class Translations$home$sort$zh_Hans_CN extends Translations$home$sort$en {
 	final TranslationsZhHansCn _root; // ignore: unused_field
 
 	// Translations
-	@override String get sortBy => '按...排序';
-	@override String get nameAToZ => '姓名（A-Z）';
-	@override String get nameZToA => '姓名（从 A 到 Z）';
-	@override String get lastModifiedNewToOld => '编辑（最新优先）';
-	@override String get lastModifiedOldToNew => '编辑（按最旧的排序）';
+	@override String get sortBy => '分类方式';
+	@override String get nameAToZ => '名称（按A-Z)';
+	@override String get nameZToA => '名称（按Z-A）';
+	@override String get lastModifiedNewToOld => '已修改（最新日期优先）';
+	@override String get lastModifiedOldToNew => '已修改（最远日期优先）';
 }
 
 // Path: home.layout
@@ -394,8 +397,8 @@ class Translations$home$layout$zh_Hans_CN extends Translations$home$layout$en {
 
 	// Translations
 	@override String get layout => '布局';
-	@override String get masonryGrid => '砌体网格';
-	@override String get simpleGrid => '简单网格';
+	@override String get masonryGrid => '砌体网格样式';
+	@override String get simpleGrid => '简单网格样式';
 }
 
 // Path: sentry.consent
@@ -793,6 +796,17 @@ class Translations$editor$menu$zh_Hans_CN extends Translations$editor$menu$en {
 	@override late final Translations$editor$menu$bgPatterns$zh_Hans_CN bgPatterns = Translations$editor$menu$bgPatterns$zh_Hans_CN.internal(_root);
 }
 
+// Path: editor.photoPdfError
+class Translations$editor$photoPdfError$zh_Hans_CN extends Translations$editor$photoPdfError$en {
+	Translations$editor$photoPdfError$zh_Hans_CN.internal(TranslationsZhHansCn root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHansCn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '错误';
+	@override String get message => '无法将 PDF 文件作为图像添加。请使用“${_root.editor.menu.import} > PDF”来实现此操作。';
+}
+
 // Path: editor.readOnlyBanner
 class Translations$editor$readOnlyBanner$zh_Hans_CN extends Translations$editor$readOnlyBanner$en {
 	Translations$editor$readOnlyBanner$zh_Hans_CN.internal(TranslationsZhHansCn root) : this._root = root, super.internal(root);
@@ -824,7 +838,7 @@ class Translations$editor$quill$zh_Hans_CN extends Translations$editor$quill$en 
 	final TranslationsZhHansCn _root; // ignore: unused_field
 
 	// Translations
-	@override String get typeSomething => '在这里输入...';
+	@override String get typeSomething => '在这里输入…';
 }
 
 // Path: editor.hud

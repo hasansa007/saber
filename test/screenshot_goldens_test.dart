@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:golden_screenshot/golden_screenshot.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/canvas/pencil_shader.dart';
 import 'package:saber/components/home/syncing_button.dart';
 import 'package:saber/components/settings/nextcloud_profile.dart';
@@ -33,19 +33,20 @@ Future<void> setupDemoFiles() async {
   ];
   final fillerFiles = <String>[];
   await Future.wait(
-    Directory('test/demo_notes/').listSync().whereType<File>().map((
-      file,
-    ) async {
-      /// The file name starting with a slash
-      final fileName = file.path.substring(file.path.lastIndexOf('/'));
-      if (fileName.endsWith('.sbn2') || fileName.endsWith('.sbn')) {
-        if (!demoFiles.contains(fileName)) fillerFiles.add(fileName);
-      }
-      final bytes = await file.readAsBytes();
-      final dstFile = FileManager.getFile(fileName);
-      await dstFile.create(recursive: true);
-      return dstFile.writeAsBytes(bytes);
-    }),
+    Directory('test/demo_notes/')
+        .listSync()
+        .whereType<File>()
+        .map((file) async {
+          /// The file name starting with a slash
+          final fileName = file.path.substring(file.path.lastIndexOf('/'));
+          if (fileName.endsWith('.sbn2') || fileName.endsWith('.sbn')) {
+            if (!demoFiles.contains(fileName)) fillerFiles.add(fileName);
+          }
+          final bytes = await file.readAsBytes();
+          final dstFile = FileManager.getFile(fileName);
+          await dstFile.create(recursive: true);
+          return dstFile.writeAsBytes(bytes);
+        }),
   );
   stows.recentFiles.value = [...demoFiles, ...fillerFiles..sort()];
 }
@@ -130,7 +131,7 @@ void _screenshot({
 }) {
   /// These locales aren't supported by my InterNotoSansHybrid font:
   /// https://github.com/adil192/inter-noto-hybrid
-  const localesWithNoFonts = {'ja', 'zh-Hans-CN', 'zh-Hant-TW'};
+  const localesWithNoFonts = {'ja', 'ko', 'zh-Hans-CN', 'zh-Hant-TW'};
 
   /// These locales are supported by InterNotoSansHybrid but not
   /// Apple or Ubuntu fonts.

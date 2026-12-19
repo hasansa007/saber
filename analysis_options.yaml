@@ -11,12 +11,18 @@ include: package:flutter_lints/flutter.yaml
 
 analyzer:
   exclude:
+    - .github/docker/**
     - android/**
+    - assets/**
+    - assets_raw/**
     - build/**
+    - flatpak/**
+    - installers/**
     - ios/**
     - lib/i18n/*.g.dart
     - linux/**
     - macos/**
+    - metadata/**
     - submodules/**
     - web/**
     - windows/**
@@ -90,11 +96,19 @@ linter:
     prefer_const_constructors: true
     prefer_const_constructors_in_immutables: true
     prefer_const_declarations: true
+    prefer_constructors_over_static_methods: true
     prefer_const_literals_to_create_immutables: true
 
     flutter_style_todos: true
 
     deprecated_member_use_from_same_package: true
+
+    empty_container_bodies: true
+    initialize_in_field_declaration: true
+    unnecessary_const_in_enum_constructor: true
+    unnecessary_primary_constructor_body: true
+    unnecessary_type_name_in_constructor: true
+    use_declaring_parameters: true
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options

@@ -16,7 +16,7 @@ class TranslationsFa extends Translations with BaseTranslations<AppLocale, Trans
 	/// Constructing via the enum [AppLocale.build] is preferred.
 	TranslationsFa({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<AppLocale, Translations>? meta})
 		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
-		  $meta = meta ?? TranslationMetadata(
+		  _meta = meta ?? TranslationMetadata(
 		    locale: AppLocale.fa,
 		    overrides: overrides ?? {},
 		    cardinalResolver: cardinalResolver,
@@ -25,7 +25,8 @@ class TranslationsFa extends Translations with BaseTranslations<AppLocale, Trans
 		  super(cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver);
 
 	/// Metadata for the translations of <fa>.
-	@override final TranslationMetadata<AppLocale, Translations> $meta;
+	final TranslationMetadata<AppLocale, Translations> _meta;
+	@override TranslationMetadata<AppLocale, Translations> get $meta => _meta;
 
 	late final TranslationsFa _root = this; // ignore: unused_field
 
@@ -178,6 +179,7 @@ class _Translations$profile$fa extends Translations$profile$en {
 	@override String quotaUsage({required Object used, required Object total, required Object percent}) => 'شما از ${used} از ${total} (${percent}%) استفاده می‌کنید';
 	@override String get connectedTo => 'مرتبط با';
 	@override String get faqTitle => 'سوالات متداول';
+	@override String quotaUsageUncapped({required Object used}) => 'شما از ${used} استفاده می‌کنید';
 }
 
 // Path: appInfo
@@ -221,13 +223,14 @@ class _Translations$editor$fa extends Translations$editor$en {
 	@override late final _Translations$editor$imageOptions$fa imageOptions = _Translations$editor$imageOptions$fa._(_root);
 	@override late final _Translations$editor$selectionBar$fa selectionBar = _Translations$editor$selectionBar$fa._(_root);
 	@override late final _Translations$editor$menu$fa menu = _Translations$editor$menu$fa._(_root);
+	@override late final _Translations$editor$photoPdfError$fa photoPdfError = _Translations$editor$photoPdfError$fa._(_root);
 	@override late final _Translations$editor$readOnlyBanner$fa readOnlyBanner = _Translations$editor$readOnlyBanner$fa._(_root);
 	@override late final _Translations$editor$versionTooNew$fa versionTooNew = _Translations$editor$versionTooNew$fa._(_root);
 	@override late final _Translations$editor$quill$fa quill = _Translations$editor$quill$fa._(_root);
 	@override late final _Translations$editor$hud$fa hud = _Translations$editor$hud$fa._(_root);
 	@override String get pages => 'صفحات';
 	@override String get untitled => 'بدون عنوان';
-	@override String get needsToSaveBeforeExiting => 'در حال ذخیره تغییرات شما... می توانید با خیال راحت از ویرایشگر خارج شوید';
+	@override String get needsToSaveBeforeExiting => 'در حال ذخیره تغییرات شما… می توانید با خیال راحت از ویرایشگر خارج شوید';
 }
 
 // Path: home.tabs
@@ -791,6 +794,17 @@ class _Translations$editor$menu$fa extends Translations$editor$menu$en {
 	@override String get lineHeightDescription => 'همچنین اندازه متن را برای یادداشت های تایپ شده کنترل می کند';
 }
 
+// Path: editor.photoPdfError
+class _Translations$editor$photoPdfError$fa extends Translations$editor$photoPdfError$en {
+	_Translations$editor$photoPdfError$fa._(TranslationsFa root) : this._root = root, super.internal(root);
+
+	final TranslationsFa _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'خطا';
+	@override String get message => 'فایل‌های PDF نمی‌توانند به عنوان تصویر اضافه شوند. برای این کار از "${_root.editor.menu.import} > PDF" استفاده کنید.';
+}
+
 // Path: editor.readOnlyBanner
 class _Translations$editor$readOnlyBanner$fa extends Translations$editor$readOnlyBanner$en {
 	_Translations$editor$readOnlyBanner$fa._(TranslationsFa root) : this._root = root, super.internal(root);
@@ -822,7 +836,7 @@ class _Translations$editor$quill$fa extends Translations$editor$quill$en {
 	final TranslationsFa _root; // ignore: unused_field
 
 	// Translations
-	@override String get typeSomething => 'اینجا چیزی تایپ کنید...';
+	@override String get typeSomething => 'اینجا چیزی تایپ کنید…';
 }
 
 // Path: editor.hud

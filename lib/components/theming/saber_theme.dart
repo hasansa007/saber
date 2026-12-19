@@ -1,6 +1,6 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:saber/components/theming/yaru_builder.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:saber/data/constants.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:sbn/font_fallbacks.dart';
 import 'package:yaru/yaru.dart';
@@ -35,21 +35,22 @@ abstract class SaberTheme {
     )
     bool highContrast = false,
   }) {
-    late final yaruVariant = YaruBuilder.getYaruVariant(seedColor);
     if (platform == .linux) {
-      return getThemeFromYaru(
-        YaruThemeData(variant: yaruVariant),
-        brightness,
-        platform,
-        highContrast,
-      );
+      return getThemeFromYaru(seedColor, brightness, platform, highContrast);
     }
 
     final ColorScheme colorScheme;
-    if (platform.usesYaruColors) {
-      colorScheme = brightness == .light
-          ? yaruVariant.theme.colorScheme
-          : yaruVariant.darkTheme.colorScheme;
+    if (platform.isCupertino) {
+      final bg = brightness == .light
+          ? CupertinoColors.systemBackground.color
+          : CupertinoColors.systemBackground.darkColor;
+      colorScheme = ColorScheme.fromSeed(
+        brightness: brightness,
+        seedColor: seedColor,
+        surface: bg,
+        surfaceTint: bg,
+        dynamicSchemeVariant: .neutral,
+      );
     } else {
       colorScheme = ColorScheme.fromSeed(
         brightness: brightness,
@@ -82,14 +83,27 @@ abstract class SaberTheme {
   }
 
   static ThemeData getThemeFromYaru(
-    YaruThemeData yaru,
+    Color primaryColor,
     Brightness brightness,
     TargetPlatform platform,
     bool highContrast,
   ) {
-    final base = highContrast
-        ? (brightness == .light ? yaruHighContrastLight : yaruHighContrastDark)
-        : (brightness == .light ? yaru.theme : yaru.darkTheme);
+    var base = brightness == .light
+        ? createYaruLightTheme(
+            primaryColor: primaryColor,
+            fontFamily: stows.hyperlegibleFont.value
+                ? 'AtkinsonHyperlegibleNext'
+                : 'Adwaita Sans',
+            fontFamilyFallback: saberSansSerifFontFallbacks,
+          )
+        : createYaruDarkTheme(
+            primaryColor: primaryColor,
+            fontFamily: stows.hyperlegibleFont.value
+                ? 'AtkinsonHyperlegibleNext'
+                : 'Adwaita Sans',
+            fontFamilyFallback: saberSansSerifFontFallbacks,
+          );
+    base = base.copyWith(visualDensity: .defaultDensityForPlatform(platform));
     return getThemeFromYaruFixed(base, platform);
   }
 
@@ -100,6 +114,9 @@ abstract class SaberTheme {
     final textTheme = _Components.textTheme(platform, base.colorScheme);
     final fontFamily = textTheme.bodyMedium!.fontFamily;
     final fontFamilyFallback = textTheme.bodyMedium!.fontFamilyFallback;
+    final scaffoldBackgroundColor = base.colorScheme.isDark
+        ? const Color(0xFF232323)
+        : const Color(0xFFfafafa);
     return base.copyWith(
       platform: platform,
       textTheme: textTheme,
@@ -124,8 +141,12 @@ abstract class SaberTheme {
               fontFamilyFallback: fontFamilyFallback,
             ),
       ),
-      // Leave Yaru's app bar theme, since it adds a border bottom.
-      // appBarTheme: _Components.appBarTheme,
+      scaffoldBackgroundColor: scaffoldBackgroundColor,
+      appBarTheme: _Components.appBarTheme.copyWith(
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        backgroundColor: scaffoldBackgroundColor,
+      ),
     );
   }
 }
@@ -166,10 +187,12 @@ abstract class _Components {
       surfaceTintColor: Colors.transparent,
       shadowColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: const .all(.circular(kYaruContainerRadius)),
+        borderRadius: const .all(.circular(kSaberCardRadius)),
         side: BorderSide(
           color: colorScheme.onSurface.withValues(alpha: 0.12),
-          width: 2,
+          width: colorScheme.isHighContrast
+              ? kSaberBorderWidthAccessible
+              : kSaberBorderWidthInaccessible,
         ),
       ),
     );
@@ -183,17 +206,15 @@ abstract class _Components {
 }
 
 extension SaberThemePlatform on TargetPlatform {
-  /// iOS uses Yaru's colorscheme since it looks more native than M3.
-  bool get usesYaruColors => switch (this) {
-    .linux => true,
+  bool get isCupertino => switch (this) {
     .iOS => true,
     .macOS => true,
     _ => false,
   };
 
-  bool get isCupertino => switch (this) {
-    .iOS => true,
-    .macOS => true,
+  bool get isMaterialNative => switch (this) {
+    .android => true,
+    .fuchsia => true,
     _ => false,
   };
 }

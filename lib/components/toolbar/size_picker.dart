@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/data/tools/pen.dart';
 import 'package:saber/i18n/strings.g.dart';
 
 class SizePicker extends StatefulWidget {
-  const SizePicker({super.key, required this.axis, required this.pen});
+  const new({super.key, required this.axis, required this.pen});
 
   final Axis axis;
   final Pen pen;
@@ -61,13 +61,7 @@ class _SizePickerState extends State<SizePicker> {
 }
 
 class _SizeSlider extends StatelessWidget {
-  const _SizeSlider({
-    // ignore: unused_element_parameter
-    super.key,
-    required this.pen,
-    required this.axis,
-    required this.setState,
-  });
+  const new({required this.pen, required this.axis, required this.setState});
 
   final Pen pen;
   final Axis axis;
@@ -91,24 +85,24 @@ class _SizeSlider extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
     return GestureDetector(
-      onHorizontalDragStart: axis == Axis.horizontal
+      onHorizontalDragStart: axis == .horizontal
           ? (details) =>
                 onDrag(details.localPosition.dx / SizePicker.largeLength)
           : null,
-      onHorizontalDragUpdate: axis == Axis.horizontal
+      onHorizontalDragUpdate: axis == .horizontal
           ? (details) =>
                 onDrag(details.localPosition.dx / SizePicker.largeLength)
           : null,
-      onVerticalDragStart: axis == Axis.vertical
+      onVerticalDragStart: axis == .vertical
           ? (details) =>
                 onDrag(details.localPosition.dy / SizePicker.largeLength)
           : null,
-      onVerticalDragUpdate: axis == Axis.vertical
+      onVerticalDragUpdate: axis == .vertical
           ? (details) =>
                 onDrag(details.localPosition.dy / SizePicker.largeLength)
           : null,
       child: RotatedBox(
-        quarterTurns: axis == Axis.horizontal ? 0 : 1,
+        quarterTurns: axis == .horizontal ? 0 : 1,
         child: CustomPaint(
           size: const Size(SizePicker.largeLength, SizePicker.smallLength),
           painter: _SizeSliderPainter(
@@ -126,7 +120,7 @@ class _SizeSlider extends StatelessWidget {
 }
 
 class _SizeSliderPainter extends CustomPainter {
-  _SizeSliderPainter({
+  new({
     required this.axis,
     required this.minSize,
     required this.maxSize,

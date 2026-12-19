@@ -1,4 +1,5 @@
 #!/usr/bin/env dart
+
 // ignore_for_file: avoid_print
 
 import 'dart:io';
@@ -6,6 +7,7 @@ import 'dart:io';
 import 'package:args/args.dart';
 import 'package:collection/collection.dart';
 import 'package:intl/intl.dart';
+import 'package:saber/data/list_eq.dart';
 import 'package:saber/data/saber_version.dart';
 import 'package:saber/data/version.dart' as old_version_file;
 
@@ -17,15 +19,11 @@ late final bool quiet;
 
 const dummyChangelog = 'Release_notes_will_be_added_here';
 
-enum ErrorCodes {
+enum ErrorCodes(final int code) {
   noError(0),
   noVersionSpecified(1),
   noEditorFound(5),
-  changesNeeded(10);
-
-  const ErrorCodes(this.code);
-
-  final int code;
+  changesNeeded(10),
 }
 
 Future<void> main(List<String> args) async {
@@ -39,6 +37,13 @@ void parseArgs(List<String> args) {
     ..addFlag('major', abbr: 'M', negatable: false, help: 'Bump major version')
     ..addFlag('minor', abbr: 'm', negatable: false, help: 'Bump minor version')
     ..addFlag('patch', abbr: 'p', negatable: false, help: 'Bump patch version')
+    ..addFlag(
+      'same',
+      abbr: 's',
+      negatable: false,
+      help:
+          'Use the existing buildNumber (currently ${old_version_file.buildNumber})',
+    )
     ..addOption(
       'custom',
       abbr: 'c',
@@ -68,6 +73,8 @@ void parseArgs(List<String> args) {
     newVersion = oldVersion.bumpMinor();
   } else if (results.flag('patch')) {
     newVersion = oldVersion.bumpPatch();
+  } else if (results.flag('same')) {
+    newVersion = oldVersion;
   } else if (results.option('custom') != null) {
     final custom = results['custom']!;
     late final buildNumber = int.tryParse(custom);
@@ -165,9 +172,9 @@ Future<void> updateAllFiles() async {
 
   // update download link in READMEs
   final readmes = Directory('.').listSync().whereType<File>().where(
-    (file) => RegExp(
-      r'README.*\.md',
-    ).hasMatch(file.path.split(RegExp(r'[\\/]')).last),
+    (file) =>
+        RegExp(r'README.*\.md')
+            .hasMatch(file.path.split(RegExp(r'[\\/]')).last),
   );
   for (final readme in readmes) {
     await readme.replace({
@@ -228,13 +235,22 @@ Future<void> updateAllFiles() async {
     _generateMetainfoDescription(metainfoLines);
     _generateMetainfoScreenshots(metainfoLines);
   }
-  if (!listEquals(metainfoLines, originalMetainfoLines)) {
+  if (!listEq(metainfoLines, originalMetainfoLines)) {
     if (failOnChanges) {
       print('Failed: Misc change found for ${metainfoFile.path}');
       exit(ErrorCodes.changesNeeded.code);
     }
     if (metainfoLines.last.isNotEmpty) metainfoLines.add('');
     await metainfoFile.writeAsString(metainfoLines.join('\n'));
+  }
+
+  if (!failOnChanges) {
+    // Skipped if we're running a test.
+    await Process.run(
+      './scripts/src/fdroid_generate_pubspec_lock.sh',
+      [],
+      runInShell: true,
+    );
   }
 
   print('');
@@ -321,9 +337,9 @@ void _generateMetainfoScreenshots(List<String> metainfoLines) {
       .listSync()
       .where((dir) => !dir.path.endsWith('en-US'))
       .where(
-        (dir) => File(
-          '${dir.path}/images/flathubScreenshots/1_home.png',
-        ).existsSync(),
+        (dir) =>
+            File('${dir.path}/images/flathubScreenshots/1_home.png')
+                .existsSync(),
       )
       .map((dir) => dir.path.split('/').last)
       .sorted();
@@ -400,12 +416,4 @@ extension on File {
       );
     }
   }
-}
-
-bool listEquals<T>(List<T> list, List<T> other) {
-  if (list.length != other.length) return false;
-  for (var i = 0; i < list.length; i++) {
-    if (list[i] != other[i]) return false;
-  }
-  return true;
 }

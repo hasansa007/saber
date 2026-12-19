@@ -231,6 +231,7 @@ profile:
   title: Můj profil
   logout: Odhlásit se
   quotaUsage: Využíváte $used z $total ($percent %)
+  quotaUsageUncapped: Využíváte $used
   connectedTo: Připojeno k
   quickLinks:
     serverHomepage: Webové stránky serveru
@@ -354,6 +355,9 @@ editor:
       staffs: Notová osnova
       tablature: Tabulatura
       cornell: Cornellova metoda
+  photoPdfError:
+    title: Chyba
+    message: "Soubory ve formátu PDF nelze vložit jako obrázek. Případně použijte „@:editor.menu.import > PDF“."
   readOnlyBanner:
     title: Otevřít v režimu pouze pro čtení
     watchingServer: Aktuálně máte zapnuté sledování změn ze serveru. V tomto módu jsou vypnuté úpravy.
@@ -363,7 +367,7 @@ editor:
     subtitle: Úpravou této poznámky můžete přijít o některé informace. Přejete tuto skutečnost ignorovat a přesto pokračovat k úpravě poznámky?
     allowEditing: Povolit úpravy
   quill:
-    typeSomething: Něco sem napište...
+    typeSomething: Něco sem napište…
   hud:
     unlockZoom: Odemknout přibližování
     lockZoom: Zamknout přibližování
@@ -373,4 +377,4 @@ editor:
     lockAxisAlignedPan: Zamknout horizontální a vertikální posouvání
   pages: Stránky
   untitled: Nepojmenovaná poznámka
-  needsToSaveBeforeExiting: Ukládání změn... Po skončení této operace můžete editor bezpečně opustit
+  needsToSaveBeforeExiting: Ukládání změn… Po skončení této operace můžete editor bezpečně opustit

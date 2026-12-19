@@ -16,7 +16,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	/// Constructing via the enum [AppLocale.build] is preferred.
 	TranslationsRu({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<AppLocale, Translations>? meta})
 		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
-		  $meta = meta ?? TranslationMetadata(
+		  _meta = meta ?? TranslationMetadata(
 		    locale: AppLocale.ru,
 		    overrides: overrides ?? {},
 		    cardinalResolver: cardinalResolver,
@@ -25,7 +25,8 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 		  super(cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver);
 
 	/// Metadata for the translations of <ru>.
-	@override final TranslationMetadata<AppLocale, Translations> $meta;
+	final TranslationMetadata<AppLocale, Translations> _meta;
+	@override TranslationMetadata<AppLocale, Translations> get $meta => _meta;
 
 	late final TranslationsRu _root = this; // ignore: unused_field
 
@@ -180,6 +181,7 @@ class _Translations$profile$ru extends Translations$profile$en {
 		_Translations$profile$faq$2$ru._(_root),
 		_Translations$profile$faq$3$ru._(_root),
 	];
+	@override String quotaUsageUncapped({required Object used}) => 'Вы используете ${used}';
 }
 
 // Path: appInfo
@@ -223,13 +225,14 @@ class _Translations$editor$ru extends Translations$editor$en {
 	@override late final _Translations$editor$imageOptions$ru imageOptions = _Translations$editor$imageOptions$ru._(_root);
 	@override late final _Translations$editor$selectionBar$ru selectionBar = _Translations$editor$selectionBar$ru._(_root);
 	@override late final _Translations$editor$menu$ru menu = _Translations$editor$menu$ru._(_root);
+	@override late final _Translations$editor$photoPdfError$ru photoPdfError = _Translations$editor$photoPdfError$ru._(_root);
 	@override late final _Translations$editor$readOnlyBanner$ru readOnlyBanner = _Translations$editor$readOnlyBanner$ru._(_root);
 	@override late final _Translations$editor$versionTooNew$ru versionTooNew = _Translations$editor$versionTooNew$ru._(_root);
 	@override late final _Translations$editor$quill$ru quill = _Translations$editor$quill$ru._(_root);
 	@override late final _Translations$editor$hud$ru hud = _Translations$editor$hud$ru._(_root);
 	@override String get pages => 'Листы';
 	@override String get untitled => 'Без названия';
-	@override String get needsToSaveBeforeExiting => 'Сохраните Ваши изменения... Вы можете безопасно выйти из редактора, когда это будет сделано';
+	@override String get needsToSaveBeforeExiting => 'Сохраните Ваши изменения… Вы можете безопасно выйти из редактора, когда это будет сделано';
 }
 
 // Path: home.tabs
@@ -793,6 +796,17 @@ class _Translations$editor$menu$ru extends Translations$editor$menu$en {
 	@override late final _Translations$editor$menu$bgPatterns$ru bgPatterns = _Translations$editor$menu$bgPatterns$ru._(_root);
 }
 
+// Path: editor.photoPdfError
+class _Translations$editor$photoPdfError$ru extends Translations$editor$photoPdfError$en {
+	_Translations$editor$photoPdfError$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Ошибка';
+	@override String get message => 'Файлы PDF нельзя добавить как изображение. Для этого используйте "${_root.editor.menu.import} > PDF".';
+}
+
 // Path: editor.readOnlyBanner
 class _Translations$editor$readOnlyBanner$ru extends Translations$editor$readOnlyBanner$en {
 	_Translations$editor$readOnlyBanner$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -824,7 +838,7 @@ class _Translations$editor$quill$ru extends Translations$editor$quill$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get typeSomething => 'Напишите что-нибудь здесь...';
+	@override String get typeSomething => 'Напишите что-нибудь здесь…';
 }
 
 // Path: editor.hud

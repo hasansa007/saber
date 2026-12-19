@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/data/file_manager/file_manager.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/pages/editor/editor.dart';
 
 class SyncIndicator extends HookWidget {
-  const SyncIndicator({super.key, required this.filePath});
+  const new({super.key, required this.filePath});
 
   final String filePath;
 

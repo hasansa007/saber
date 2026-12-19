@@ -1,10 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/i18n/strings.g.dart';
 
-class NoFiles extends StatelessWidget {
-  const NoFiles({super.key});
-
+class const NoFiles({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);

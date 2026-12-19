@@ -1,6 +1,3 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-class HasSize {
-  const HasSize(this.size);
-  final Size size;
-}
+class const HasSize(final Size size);

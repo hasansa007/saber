@@ -16,7 +16,7 @@ class TranslationsNl extends Translations with BaseTranslations<AppLocale, Trans
 	/// Constructing via the enum [AppLocale.build] is preferred.
 	TranslationsNl({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<AppLocale, Translations>? meta})
 		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
-		  $meta = meta ?? TranslationMetadata(
+		  _meta = meta ?? TranslationMetadata(
 		    locale: AppLocale.nl,
 		    overrides: overrides ?? {},
 		    cardinalResolver: cardinalResolver,
@@ -25,7 +25,8 @@ class TranslationsNl extends Translations with BaseTranslations<AppLocale, Trans
 		  super(cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver);
 
 	/// Metadata for the translations of <nl>.
-	@override final TranslationMetadata<AppLocale, Translations> $meta;
+	final TranslationMetadata<AppLocale, Translations> _meta;
+	@override TranslationMetadata<AppLocale, Translations> get $meta => _meta;
 
 	late final TranslationsNl _root = this; // ignore: unused_field
 
@@ -180,6 +181,7 @@ class _Translations$profile$nl extends Translations$profile$en {
 		_Translations$profile$faq$2$nl._(_root),
 		_Translations$profile$faq$3$nl._(_root),
 	];
+	@override String quotaUsageUncapped({required Object used}) => 'Je gebruikt ${used}';
 }
 
 // Path: appInfo
@@ -223,13 +225,14 @@ class _Translations$editor$nl extends Translations$editor$en {
 	@override late final _Translations$editor$imageOptions$nl imageOptions = _Translations$editor$imageOptions$nl._(_root);
 	@override late final _Translations$editor$selectionBar$nl selectionBar = _Translations$editor$selectionBar$nl._(_root);
 	@override late final _Translations$editor$menu$nl menu = _Translations$editor$menu$nl._(_root);
+	@override late final _Translations$editor$photoPdfError$nl photoPdfError = _Translations$editor$photoPdfError$nl._(_root);
 	@override late final _Translations$editor$readOnlyBanner$nl readOnlyBanner = _Translations$editor$readOnlyBanner$nl._(_root);
 	@override late final _Translations$editor$versionTooNew$nl versionTooNew = _Translations$editor$versionTooNew$nl._(_root);
 	@override late final _Translations$editor$quill$nl quill = _Translations$editor$quill$nl._(_root);
 	@override late final _Translations$editor$hud$nl hud = _Translations$editor$hud$nl._(_root);
 	@override String get pages => 'Pagina\'s';
 	@override String get untitled => 'GeenNaam';
-	@override String get needsToSaveBeforeExiting => 'Je veranderingen bewaren... Je kunt de editor veilig verlaten als hij klaar is';
+	@override String get needsToSaveBeforeExiting => 'Je veranderingen bewaren… Je kunt de editor veilig verlaten als hij klaar is';
 }
 
 // Path: home.tabs
@@ -793,6 +796,17 @@ class _Translations$editor$menu$nl extends Translations$editor$menu$en {
 	@override late final _Translations$editor$menu$bgPatterns$nl bgPatterns = _Translations$editor$menu$bgPatterns$nl._(_root);
 }
 
+// Path: editor.photoPdfError
+class _Translations$editor$photoPdfError$nl extends Translations$editor$photoPdfError$en {
+	_Translations$editor$photoPdfError$nl._(TranslationsNl root) : this._root = root, super.internal(root);
+
+	final TranslationsNl _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Fout';
+	@override String get message => 'PDF-bestanden kunnen niet als afbeelding worden toegevoegd. Gebruik hiervoor "${_root.editor.menu.import} > PDF".';
+}
+
 // Path: editor.readOnlyBanner
 class _Translations$editor$readOnlyBanner$nl extends Translations$editor$readOnlyBanner$en {
 	_Translations$editor$readOnlyBanner$nl._(TranslationsNl root) : this._root = root, super.internal(root);
@@ -824,7 +838,7 @@ class _Translations$editor$quill$nl extends Translations$editor$quill$en {
 	final TranslationsNl _root; // ignore: unused_field
 
 	// Translations
-	@override String get typeSomething => 'Typ hier iets...';
+	@override String get typeSomething => 'Typ hier iets…';
 }
 
 // Path: editor.hud

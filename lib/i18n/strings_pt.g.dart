@@ -16,7 +16,7 @@ class TranslationsPt extends Translations with BaseTranslations<AppLocale, Trans
 	/// Constructing via the enum [AppLocale.build] is preferred.
 	TranslationsPt({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<AppLocale, Translations>? meta})
 		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
-		  $meta = meta ?? TranslationMetadata(
+		  _meta = meta ?? TranslationMetadata(
 		    locale: AppLocale.pt,
 		    overrides: overrides ?? {},
 		    cardinalResolver: cardinalResolver,
@@ -25,7 +25,8 @@ class TranslationsPt extends Translations with BaseTranslations<AppLocale, Trans
 		  super(cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver);
 
 	/// Metadata for the translations of <pt>.
-	@override final TranslationMetadata<AppLocale, Translations> $meta;
+	final TranslationMetadata<AppLocale, Translations> _meta;
+	@override TranslationMetadata<AppLocale, Translations> get $meta => _meta;
 
 	late final TranslationsPt _root = this; // ignore: unused_field
 
@@ -227,7 +228,7 @@ class Translations$editor$pt extends Translations$editor$en {
 	@override late final Translations$editor$hud$pt hud = Translations$editor$hud$pt.internal(_root);
 	@override String get pages => 'Páginas';
 	@override String get untitled => 'Sem título';
-	@override String get needsToSaveBeforeExiting => 'A gravar as suas alterações... Pode sair do editor com segurança quando isto terminar';
+	@override String get needsToSaveBeforeExiting => 'A gravar as suas alterações… Pode sair do editor com segurança quando isto terminar';
 }
 
 // Path: home.tabs
@@ -795,7 +796,7 @@ class Translations$editor$quill$pt extends Translations$editor$quill$en {
 	final TranslationsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String get typeSomething => 'Digite algo aqui...';
+	@override String get typeSomething => 'Digite algo aqui…';
 }
 
 // Path: editor.hud

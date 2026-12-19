@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// {@template RedirectingLocalizationDelegate}
 /// A localization delegate that adds support for Esperanto.
@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 /// {@endtemplate}
 class RedirectingLocalizationDelegate<T> extends LocalizationsDelegate<T> {
   /// {@macro RedirectingLocalizationDelegate}
-  const RedirectingLocalizationDelegate(this._parent);
+  const new(this._parent);
 
   final LocalizationsDelegate<T> _parent;
 

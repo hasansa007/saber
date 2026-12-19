@@ -16,7 +16,7 @@ class TranslationsPl extends Translations with BaseTranslations<AppLocale, Trans
 	/// Constructing via the enum [AppLocale.build] is preferred.
 	TranslationsPl({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<AppLocale, Translations>? meta})
 		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
-		  $meta = meta ?? TranslationMetadata(
+		  _meta = meta ?? TranslationMetadata(
 		    locale: AppLocale.pl,
 		    overrides: overrides ?? {},
 		    cardinalResolver: cardinalResolver,
@@ -25,7 +25,8 @@ class TranslationsPl extends Translations with BaseTranslations<AppLocale, Trans
 		  super(cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver);
 
 	/// Metadata for the translations of <pl>.
-	@override final TranslationMetadata<AppLocale, Translations> $meta;
+	final TranslationMetadata<AppLocale, Translations> _meta;
+	@override TranslationMetadata<AppLocale, Translations> get $meta => _meta;
 
 	late final TranslationsPl _root = this; // ignore: unused_field
 
@@ -171,6 +172,7 @@ class _Translations$profile$pl extends Translations$profile$en {
 	@override String get title => 'Mój profil';
 	@override String get logout => 'Wyloguj';
 	@override String quotaUsage({required Object used, required Object total, required Object percent}) => 'Wykorzystujesz ${used} z ${total} (${percent}%)';
+	@override String quotaUsageUncapped({required Object used}) => 'Używasz ${used}';
 	@override String get connectedTo => 'Połączono z';
 	@override late final _Translations$profile$quickLinks$pl quickLinks = _Translations$profile$quickLinks$pl._(_root);
 	@override String get faqTitle => 'Często zadawane pytania (FAQ)';
@@ -223,13 +225,14 @@ class _Translations$editor$pl extends Translations$editor$en {
 	@override late final _Translations$editor$imageOptions$pl imageOptions = _Translations$editor$imageOptions$pl._(_root);
 	@override late final _Translations$editor$selectionBar$pl selectionBar = _Translations$editor$selectionBar$pl._(_root);
 	@override late final _Translations$editor$menu$pl menu = _Translations$editor$menu$pl._(_root);
+	@override late final _Translations$editor$photoPdfError$pl photoPdfError = _Translations$editor$photoPdfError$pl._(_root);
 	@override late final _Translations$editor$readOnlyBanner$pl readOnlyBanner = _Translations$editor$readOnlyBanner$pl._(_root);
 	@override late final _Translations$editor$versionTooNew$pl versionTooNew = _Translations$editor$versionTooNew$pl._(_root);
 	@override late final _Translations$editor$quill$pl quill = _Translations$editor$quill$pl._(_root);
 	@override late final _Translations$editor$hud$pl hud = _Translations$editor$hud$pl._(_root);
 	@override String get pages => 'Strony';
 	@override String get untitled => 'Bez tytułu';
-	@override String get needsToSaveBeforeExiting => 'Zapisywanie twoich zmian... Możesz bezpiecznie zamknąć edytor kiedy się skończy';
+	@override String get needsToSaveBeforeExiting => 'Zapisywanie twoich zmian… Możesz bezpiecznie zamknąć edytor kiedy się skończy';
 }
 
 // Path: home.tabs
@@ -379,11 +382,11 @@ class _Translations$home$sort$pl extends Translations$home$sort$en {
 	final TranslationsPl _root; // ignore: unused_field
 
 	// Translations
-	@override String get sortBy => 'Sortuj według';
-	@override String get nameAToZ => 'Imię (A-Z)';
-	@override String get nameZToA => 'Nazwa (od A do Z)';
-	@override String get lastModifiedNewToOld => 'Edytowane (Najnowsze na górze)';
-	@override String get lastModifiedOldToNew => 'Edytowane (Najstarsze jako pierwsze)';
+	@override String get sortBy => 'Sortuj po';
+	@override String get nameAToZ => 'Nazwie (A-Z)';
+	@override String get nameZToA => 'Nazwie (Z-A)';
+	@override String get lastModifiedNewToOld => 'Edycji (Najpierw ostatnie)';
+	@override String get lastModifiedOldToNew => 'Edycji (Najpierw najstarsze)';
 }
 
 // Path: home.layout
@@ -394,8 +397,8 @@ class _Translations$home$layout$pl extends Translations$home$layout$en {
 
 	// Translations
 	@override String get layout => 'Układ';
-	@override String get masonryGrid => 'Siatka murarska';
-	@override String get simpleGrid => 'Prosta siatka';
+	@override String get masonryGrid => 'Kafelki (różny rozmiar)';
+	@override String get simpleGrid => 'Kafelki (proste)';
 }
 
 // Path: sentry.consent
@@ -793,6 +796,17 @@ class _Translations$editor$menu$pl extends Translations$editor$menu$en {
 	@override late final _Translations$editor$menu$bgPatterns$pl bgPatterns = _Translations$editor$menu$bgPatterns$pl._(_root);
 }
 
+// Path: editor.photoPdfError
+class _Translations$editor$photoPdfError$pl extends Translations$editor$photoPdfError$en {
+	_Translations$editor$photoPdfError$pl._(TranslationsPl root) : this._root = root, super.internal(root);
+
+	final TranslationsPl _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Błąd';
+	@override String get message => 'Pliki PDF nie mogą być dodawane jako obraz. Użyj "${_root.editor.menu.import} > PDF", aby to zrobić.';
+}
+
 // Path: editor.readOnlyBanner
 class _Translations$editor$readOnlyBanner$pl extends Translations$editor$readOnlyBanner$en {
 	_Translations$editor$readOnlyBanner$pl._(TranslationsPl root) : this._root = root, super.internal(root);
@@ -824,7 +838,7 @@ class _Translations$editor$quill$pl extends Translations$editor$quill$en {
 	final TranslationsPl _root; // ignore: unused_field
 
 	// Translations
-	@override String get typeSomething => 'Wpisz coś tutaj...';
+	@override String get typeSomething => 'Wpisz coś tutaj…';
 }
 
 // Path: editor.hud

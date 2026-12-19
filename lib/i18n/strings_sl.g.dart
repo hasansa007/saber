@@ -16,7 +16,7 @@ class TranslationsSl extends Translations with BaseTranslations<AppLocale, Trans
 	/// Constructing via the enum [AppLocale.build] is preferred.
 	TranslationsSl({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<AppLocale, Translations>? meta})
 		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
-		  $meta = meta ?? TranslationMetadata(
+		  _meta = meta ?? TranslationMetadata(
 		    locale: AppLocale.sl,
 		    overrides: overrides ?? {},
 		    cardinalResolver: cardinalResolver,
@@ -25,7 +25,8 @@ class TranslationsSl extends Translations with BaseTranslations<AppLocale, Trans
 		  super(cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver);
 
 	/// Metadata for the translations of <sl>.
-	@override final TranslationMetadata<AppLocale, Translations> $meta;
+	final TranslationMetadata<AppLocale, Translations> _meta;
+	@override TranslationMetadata<AppLocale, Translations> get $meta => _meta;
 
 	late final TranslationsSl _root = this; // ignore: unused_field
 
@@ -180,6 +181,7 @@ class _Translations$profile$sl extends Translations$profile$en {
 		_Translations$profile$faq$2$sl._(_root),
 		_Translations$profile$faq$3$sl._(_root),
 	];
+	@override String quotaUsageUncapped({required Object used}) => 'Uporabljate ${used}';
 }
 
 // Path: appInfo
@@ -223,13 +225,14 @@ class _Translations$editor$sl extends Translations$editor$en {
 	@override late final _Translations$editor$imageOptions$sl imageOptions = _Translations$editor$imageOptions$sl._(_root);
 	@override late final _Translations$editor$selectionBar$sl selectionBar = _Translations$editor$selectionBar$sl._(_root);
 	@override late final _Translations$editor$menu$sl menu = _Translations$editor$menu$sl._(_root);
+	@override late final _Translations$editor$photoPdfError$sl photoPdfError = _Translations$editor$photoPdfError$sl._(_root);
 	@override late final _Translations$editor$readOnlyBanner$sl readOnlyBanner = _Translations$editor$readOnlyBanner$sl._(_root);
 	@override late final _Translations$editor$versionTooNew$sl versionTooNew = _Translations$editor$versionTooNew$sl._(_root);
 	@override late final _Translations$editor$quill$sl quill = _Translations$editor$quill$sl._(_root);
 	@override late final _Translations$editor$hud$sl hud = _Translations$editor$hud$sl._(_root);
 	@override String get pages => 'Strani';
 	@override String get untitled => 'Neimenovano';
-	@override String get needsToSaveBeforeExiting => 'Shranjevanje sprememb... Urejevalnik lahko varno zapustiš, ko bo končano';
+	@override String get needsToSaveBeforeExiting => 'Shranjevanje sprememb… Urejevalnik lahko varno zapustiš, ko bo končano';
 }
 
 // Path: home.tabs
@@ -793,6 +796,17 @@ class _Translations$editor$menu$sl extends Translations$editor$menu$en {
 	@override late final _Translations$editor$menu$bgPatterns$sl bgPatterns = _Translations$editor$menu$bgPatterns$sl._(_root);
 }
 
+// Path: editor.photoPdfError
+class _Translations$editor$photoPdfError$sl extends Translations$editor$photoPdfError$en {
+	_Translations$editor$photoPdfError$sl._(TranslationsSl root) : this._root = root, super.internal(root);
+
+	final TranslationsSl _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Napaka';
+	@override String get message => 'Datovni datoteke se ne more dodati jako obrázek. Použij "${_root.editor.menu.import} > PDF" pro to.';
+}
+
 // Path: editor.readOnlyBanner
 class _Translations$editor$readOnlyBanner$sl extends Translations$editor$readOnlyBanner$en {
 	_Translations$editor$readOnlyBanner$sl._(TranslationsSl root) : this._root = root, super.internal(root);
@@ -824,7 +838,7 @@ class _Translations$editor$quill$sl extends Translations$editor$quill$en {
 	final TranslationsSl _root; // ignore: unused_field
 
 	// Translations
-	@override String get typeSomething => 'Tukaj nekaj vtipkaj...';
+	@override String get typeSomething => 'Tukaj nekaj vtipkaj…';
 }
 
 // Path: editor.hud

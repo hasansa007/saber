@@ -244,6 +244,7 @@ profile:
       4. 他のデバイスでもログアウトしてログインし直すことをお忘れなく。
   - q: アカウントを削除するにはどうすればよいですか？
     a: "上部の\"@:profile.quickLinks.deleteAccount\"ボタンをタップし、必要であればログインしてください。Saber公式サーバーを利用している場合、1週間の猶予期間の後にアカウントが削除されます。この期間中であれば、adilhanney@disroot.orgまでご連絡いただければ、削除を取り消すことが可能です。サードパーティのサーバーをご利用の場合、アカウントを削除するオプションがない場合があります。詳細については、ご利用のサーバープライバシーポリシーをご確認ください。"
+  quotaUsageUncapped(OUTDATED): $used を使用しています
 appInfo:
   licenseNotice: |-
     Saber  Copyright © 2022-$buildYear  Adil Hanney
@@ -345,6 +346,9 @@ editor:
       tablature: タブ譜
       cornell: 角
     backgroundImageFit(OUTDATED): 背景画像
+  photoPdfError:
+    title(OUTDATED): エラー
+    message(OUTDATED): "PDFファイルは画像として追加できません。その場合は「@:editor.menu.import > PDF」を使用してください。"
   readOnlyBanner:
     title: 読み取り専用モード
     watchingServer: 現在、サーバーの更新を待っています。 このモードで編集が無効になっています.
@@ -354,7 +358,7 @@ editor:
     subtitle: このメモを編集すると、いくつかの情報が失われる可能性があります。これを無視して編集しますか？
     allowEditing: 編集を許可する
   quill:
-    typeSomething: ここに何かを入力してください...
+    typeSomething: ここに何かを入力してください…
   hud:
     unlockZoom: ズームの解除
     lockZoom: ズームを固定する
@@ -364,4 +368,4 @@ editor:
     lockAxisAlignedPan: パンニングを水平または垂直にロックする
   pages: ページ
   untitled: 無題
-  needsToSaveBeforeExiting: 変更を保存する... 編集が終わったら、エディターを安全に終了することができます。
+  needsToSaveBeforeExiting: 変更を保存する… 編集が終わったら、エディターを安全に終了することができます。

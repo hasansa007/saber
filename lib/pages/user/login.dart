@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/nextcloud/done_login_step.dart';
 import 'package:saber/components/nextcloud/enc_login_step.dart';
 import 'package:saber/components/nextcloud/nc_login_step.dart';
@@ -9,7 +9,7 @@ import 'package:saber/data/prefs.dart';
 import 'package:saber/i18n/strings.g.dart';
 
 class NcLoginPage extends StatefulWidget {
-  const NcLoginPage({
+  const new({
     super.key,
     @visibleForTesting this.forceAppBarLeading = false,
     @visibleForTesting this.forceCurrentStep,
@@ -135,7 +135,10 @@ class _NcLoginPageState extends State<NcLoginPage> {
   }
 }
 
-enum LoginStep {
+enum LoginStep(
+  /// The value used for the LinearProgressIndicator on this step
+  final double progress,
+) {
   /// We're waiting for the Prefs to be loaded
   waitingForPrefs(0),
 
@@ -146,10 +149,5 @@ enum LoginStep {
   enc(0.6),
 
   /// The user is fully logged in
-  done(1);
-
-  const LoginStep(this.progress) : assert(progress >= 0 && progress <= 1);
-
-  /// The value used for the LinearProgressIndicator on this step
-  final double progress;
+  done(1),
 }

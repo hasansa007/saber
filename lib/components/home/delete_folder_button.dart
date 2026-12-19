@@ -1,10 +1,10 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/theming/adaptive_alert_dialog.dart';
 import 'package:saber/i18n/strings.g.dart';
 
 class DeleteFolderButton extends StatelessWidget {
-  const DeleteFolderButton({
+  const new({
     super.key,
     required this.folderName,
     required this.deleteFolder,
@@ -36,9 +36,7 @@ class DeleteFolderButton extends StatelessWidget {
 }
 
 class _DeleteFolderDialog extends StatefulWidget {
-  const _DeleteFolderDialog({
-    // ignore: unused_element_parameter
-    super.key,
+  const new({
     required this.folderName,
     required this.deleteFolder,
     required this.isFolderEmpty,

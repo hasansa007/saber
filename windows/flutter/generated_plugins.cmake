@@ -3,7 +3,7 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
-  desktop_webview_window
+  connectivity_plus
   dynamic_color
   file_selector_windows
   flutter_secure_storage_windows
@@ -12,9 +12,9 @@ list(APPEND FLUTTER_PLUGIN_LIST
   printing
   screen_retriever_windows
   sentry_flutter
-  share_plus
   super_native_extensions
   url_launcher_windows
+  share_plus
   window_manager
   window_to_front
 )

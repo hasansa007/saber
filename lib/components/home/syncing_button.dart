@@ -1,13 +1,11 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/theming/adaptive_icon.dart';
 import 'package:saber/data/nextcloud/saber_syncer.dart';
 import 'package:saber/data/prefs.dart';
 
-class SyncingButton extends HookWidget {
-  const SyncingButton({super.key});
-
+class const SyncingButton({super.key}) extends HookWidget {
   /// The number of files transferred this session.
   static final filesTransferred = ValueNotifier(0);
 
@@ -93,10 +91,7 @@ class SyncingButton extends HookWidget {
 }
 
 class _AnimatedCircularProgressIndicator extends ImplicitlyAnimatedWidget {
-  const _AnimatedCircularProgressIndicator({
-    required super.duration,
-    required this.percentage,
-  });
+  const new({required super.duration, required this.percentage});
 
   final double? percentage;
 
@@ -111,13 +106,11 @@ class _AnimatedCircularProgressIndicatorState
 
   @override
   void forEachTween(TweenVisitor<dynamic> visitor) {
-    _valueTween =
-        visitor(
-              _valueTween,
-              widget.percentage ?? 0.0,
-              (dynamic value) => Tween<double>(begin: (value ?? 0.0) as double),
-            )
-            as Tween<double>?;
+    _valueTween = visitor(
+      _valueTween,
+      widget.percentage ?? 0.0,
+      (dynamic value) => Tween<double>(begin: (value ?? 0.0) as double),
+    ) as Tween<double>?;
   }
 
   @override

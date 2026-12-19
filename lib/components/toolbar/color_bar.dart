@@ -1,7 +1,7 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flex_color_picker/flex_color_picker.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/theming/adaptive_alert_dialog.dart';
 import 'package:saber/components/toolbar/color_option.dart';
 import 'package:saber/data/extensions/color_extensions.dart';
@@ -11,7 +11,7 @@ import 'package:saber/i18n/strings.g.dart';
 typedef NamedColor = ({String name, Color color});
 
 class ColorBar extends StatefulWidget {
-  const ColorBar({
+  const new({
     super.key,
     required this.axis,
     required this.setColor,
@@ -186,9 +186,8 @@ class _ColorBarState extends State<ColorBar> {
             tooltip: ColorBar.findColorName(Color(int.parse(colorString))),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: Color(
-                  int.parse(colorString),
-                ).withInversion(widget.invert),
+                color: Color(int.parse(colorString))
+                    .withInversion(widget.invert),
                 shape: .circle,
                 border: Border.all(
                   color: colorScheme.onSurface.withValues(alpha: 0.2),

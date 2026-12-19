@@ -16,7 +16,7 @@ class TranslationsTh extends Translations with BaseTranslations<AppLocale, Trans
 	/// Constructing via the enum [AppLocale.build] is preferred.
 	TranslationsTh({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<AppLocale, Translations>? meta})
 		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
-		  $meta = meta ?? TranslationMetadata(
+		  _meta = meta ?? TranslationMetadata(
 		    locale: AppLocale.th,
 		    overrides: overrides ?? {},
 		    cardinalResolver: cardinalResolver,
@@ -25,7 +25,8 @@ class TranslationsTh extends Translations with BaseTranslations<AppLocale, Trans
 		  super(cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver);
 
 	/// Metadata for the translations of <th>.
-	@override final TranslationMetadata<AppLocale, Translations> $meta;
+	final TranslationMetadata<AppLocale, Translations> _meta;
+	@override TranslationMetadata<AppLocale, Translations> get $meta => _meta;
 
 	late final TranslationsTh _root = this; // ignore: unused_field
 
@@ -179,6 +180,7 @@ class _Translations$profile$th extends Translations$profile$en {
 		_Translations$profile$faq$2$th._(_root),
 		_Translations$profile$faq$3$th._(_root),
 	];
+	@override String quotaUsageUncapped({required Object used}) => 'คุณกำลังใช้ ${used}';
 }
 
 // Path: appInfo
@@ -222,13 +224,14 @@ class _Translations$editor$th extends Translations$editor$en {
 	@override late final _Translations$editor$imageOptions$th imageOptions = _Translations$editor$imageOptions$th._(_root);
 	@override late final _Translations$editor$selectionBar$th selectionBar = _Translations$editor$selectionBar$th._(_root);
 	@override late final _Translations$editor$menu$th menu = _Translations$editor$menu$th._(_root);
+	@override late final _Translations$editor$photoPdfError$th photoPdfError = _Translations$editor$photoPdfError$th._(_root);
 	@override late final _Translations$editor$readOnlyBanner$th readOnlyBanner = _Translations$editor$readOnlyBanner$th._(_root);
 	@override late final _Translations$editor$versionTooNew$th versionTooNew = _Translations$editor$versionTooNew$th._(_root);
 	@override late final _Translations$editor$quill$th quill = _Translations$editor$quill$th._(_root);
 	@override late final _Translations$editor$hud$th hud = _Translations$editor$hud$th._(_root);
 	@override String get pages => 'หน้า';
 	@override String get untitled => 'ไม่มีชื่อ';
-	@override String get needsToSaveBeforeExiting => 'กำลังบันทึกการเปลี่ยนแปลง... คุณสามารถออกจากโปรแกรมแก้ไขได้อย่างปลอดภัยเมื่อเสร็จสิ้น';
+	@override String get needsToSaveBeforeExiting => 'กำลังบันทึกการเปลี่ยนแปลง… คุณสามารถออกจากโปรแกรมแก้ไขได้อย่างปลอดภัยเมื่อเสร็จสิ้น';
 }
 
 // Path: home.tabs
@@ -792,6 +795,17 @@ class _Translations$editor$menu$th extends Translations$editor$menu$en {
 	@override late final _Translations$editor$menu$bgPatterns$th bgPatterns = _Translations$editor$menu$bgPatterns$th._(_root);
 }
 
+// Path: editor.photoPdfError
+class _Translations$editor$photoPdfError$th extends Translations$editor$photoPdfError$en {
+	_Translations$editor$photoPdfError$th._(TranslationsTh root) : this._root = root, super.internal(root);
+
+	final TranslationsTh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'ข้อผิดพลาด';
+	@override String get message => 'ไม่สามารถเพิ่มไฟล์ PDF เป็นรูปภาพได้ ให้ใช้ "${_root.editor.menu.import} > PDF" สำหรับการดำเนินการนั้น';
+}
+
 // Path: editor.readOnlyBanner
 class _Translations$editor$readOnlyBanner$th extends Translations$editor$readOnlyBanner$en {
 	_Translations$editor$readOnlyBanner$th._(TranslationsTh root) : this._root = root, super.internal(root);
@@ -823,7 +837,7 @@ class _Translations$editor$quill$th extends Translations$editor$quill$en {
 	final TranslationsTh _root; // ignore: unused_field
 
 	// Translations
-	@override String get typeSomething => 'พิมพ์ข้อความตรงนี้...';
+	@override String get typeSomething => 'พิมพ์ข้อความตรงนี้…';
 }
 
 // Path: editor.hud

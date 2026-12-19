@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:collapsible/collapsible.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:saber/components/home/delete_note_button.dart';
 import 'package:saber/components/home/export_note_button.dart';
@@ -24,7 +24,7 @@ import 'package:saber/data/routes.dart';
 import 'package:saber/i18n/strings.g.dart';
 
 class BrowsePage extends StatefulHookWidget {
-  const BrowsePage({super.key, String? path}) : initialPath = path;
+  const new({super.key, String? path}) : initialPath = path;
 
   final String? initialPath;
 
@@ -130,7 +130,7 @@ class _BrowsePageState extends State<BrowsePage> {
         slivers: [
           SliverAppBar(
             collapsedHeight: kToolbarHeight,
-            expandedHeight: 200 - 8,
+            expandedHeight: platform.isMaterialNative ? 200 - 8 : null,
             pinned: true,
             scrolledUnderElevation: 1,
             flexibleSpace: FlexibleSpaceBar(
@@ -216,7 +216,7 @@ class _BrowsePageState extends State<BrowsePage> {
           ? null
           : [
               Collapsible(
-                axis: CollapsibleAxis.vertical,
+                axis: .vertical,
                 collapsed: selectedFiles.value.length != 1,
                 child: RenameNoteButton(
                   existingPath: selectedFiles.value.isEmpty

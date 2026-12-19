@@ -1,14 +1,12 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/settings/app_info.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/sentry/sentry_init.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class SentryConsentDialog extends StatelessWidget {
-  const SentryConsentDialog({super.key});
-
+class const SentryConsentDialog({super.key}) extends StatelessWidget {
   static Future<void> showIfNeeded(BuildContext context) async {
     // Don't ask on FOSS builds
     if (!isSentryAvailable) return;

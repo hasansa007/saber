@@ -1,14 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/i18n/strings.g.dart';
 import 'package:stow_codecs/stow_codecs.dart';
 
-class BrowseSortButton extends HookWidget {
-  const BrowseSortButton({super.key});
-
+class const BrowseSortButton({super.key}) extends HookWidget {
   void _openDialog(BuildContext context) async {
     final selection = await showDialog<SortMetric>(
       context: context,
@@ -34,7 +32,7 @@ class BrowseSortButton extends HookWidget {
 }
 
 class _SortDialog extends StatelessWidget {
-  const _SortDialog({required this.selected});
+  const new({required this.selected});
 
   final SortMetric selected;
 
@@ -56,7 +54,7 @@ class _SortDialog extends StatelessWidget {
 }
 
 class _SortDialogOption extends StatelessWidget {
-  const _SortDialogOption({required this.sortMetric, required this.selected});
+  const new({required this.sortMetric, required this.selected});
 
   final SortMetric sortMetric;
   final bool selected;

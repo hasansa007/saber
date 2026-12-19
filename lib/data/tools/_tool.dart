@@ -5,7 +5,7 @@ import 'package:sbn/tool_id.dart';
 abstract class Tool {
   @protected
   @visibleForTesting
-  const Tool();
+  const new();
 
   /// An identifier for the tool,
   /// used to save the last-used tool in [stows.lastTool].
@@ -14,9 +14,7 @@ abstract class Tool {
   static const Tool textEditing = _TextEditingTool();
 }
 
-class _TextEditingTool extends Tool {
-  const _TextEditingTool();
-
+class const _TextEditingTool() extends Tool {
   @override
   ToolId get toolId => .textEditing;
 }

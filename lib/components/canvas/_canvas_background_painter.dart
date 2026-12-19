@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/data/extensions/color_extensions.dart';
 import 'package:sbn/canvas_background_pattern.dart';
 
 class CanvasBackgroundPainter extends CustomPainter {
-  const CanvasBackgroundPainter({
+  const new({
     required this.invert,
     required this.backgroundColor,
     this.backgroundPattern = .none,
@@ -209,7 +209,7 @@ class PatternElement {
   /// Whether this should use a secondary color
   final bool secondaryColor;
 
-  PatternElement(
+  const new(
     this.start,
     this.end, {
     this.isLine = true,

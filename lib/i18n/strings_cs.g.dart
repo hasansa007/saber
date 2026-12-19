@@ -16,7 +16,7 @@ class TranslationsCs extends Translations with BaseTranslations<AppLocale, Trans
 	/// Constructing via the enum [AppLocale.build] is preferred.
 	TranslationsCs({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<AppLocale, Translations>? meta})
 		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
-		  $meta = meta ?? TranslationMetadata(
+		  _meta = meta ?? TranslationMetadata(
 		    locale: AppLocale.cs,
 		    overrides: overrides ?? {},
 		    cardinalResolver: cardinalResolver,
@@ -25,7 +25,8 @@ class TranslationsCs extends Translations with BaseTranslations<AppLocale, Trans
 		  super(cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver);
 
 	/// Metadata for the translations of <cs>.
-	@override final TranslationMetadata<AppLocale, Translations> $meta;
+	final TranslationMetadata<AppLocale, Translations> _meta;
+	@override TranslationMetadata<AppLocale, Translations> get $meta => _meta;
 
 	late final TranslationsCs _root = this; // ignore: unused_field
 
@@ -171,6 +172,7 @@ class _Translations$profile$cs extends Translations$profile$en {
 	@override String get title => 'Můj profil';
 	@override String get logout => 'Odhlásit se';
 	@override String quotaUsage({required Object used, required Object total, required Object percent}) => 'Využíváte ${used} z ${total} (${percent} %)';
+	@override String quotaUsageUncapped({required Object used}) => 'Využíváte ${used}';
 	@override String get connectedTo => 'Připojeno k';
 	@override late final _Translations$profile$quickLinks$cs quickLinks = _Translations$profile$quickLinks$cs._(_root);
 	@override String get faqTitle => 'Často kladené otázky';
@@ -223,13 +225,14 @@ class _Translations$editor$cs extends Translations$editor$en {
 	@override late final _Translations$editor$imageOptions$cs imageOptions = _Translations$editor$imageOptions$cs._(_root);
 	@override late final _Translations$editor$selectionBar$cs selectionBar = _Translations$editor$selectionBar$cs._(_root);
 	@override late final _Translations$editor$menu$cs menu = _Translations$editor$menu$cs._(_root);
+	@override late final _Translations$editor$photoPdfError$cs photoPdfError = _Translations$editor$photoPdfError$cs._(_root);
 	@override late final _Translations$editor$readOnlyBanner$cs readOnlyBanner = _Translations$editor$readOnlyBanner$cs._(_root);
 	@override late final _Translations$editor$versionTooNew$cs versionTooNew = _Translations$editor$versionTooNew$cs._(_root);
 	@override late final _Translations$editor$quill$cs quill = _Translations$editor$quill$cs._(_root);
 	@override late final _Translations$editor$hud$cs hud = _Translations$editor$hud$cs._(_root);
 	@override String get pages => 'Stránky';
 	@override String get untitled => 'Nepojmenovaná poznámka';
-	@override String get needsToSaveBeforeExiting => 'Ukládání změn... Po skončení této operace můžete editor bezpečně opustit';
+	@override String get needsToSaveBeforeExiting => 'Ukládání změn… Po skončení této operace můžete editor bezpečně opustit';
 }
 
 // Path: home.tabs
@@ -793,6 +796,17 @@ class _Translations$editor$menu$cs extends Translations$editor$menu$en {
 	@override late final _Translations$editor$menu$bgPatterns$cs bgPatterns = _Translations$editor$menu$bgPatterns$cs._(_root);
 }
 
+// Path: editor.photoPdfError
+class _Translations$editor$photoPdfError$cs extends Translations$editor$photoPdfError$en {
+	_Translations$editor$photoPdfError$cs._(TranslationsCs root) : this._root = root, super.internal(root);
+
+	final TranslationsCs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Chyba';
+	@override String get message => 'Soubory ve formátu PDF nelze vložit jako obrázek. Případně použijte „${_root.editor.menu.import} > PDF“.';
+}
+
 // Path: editor.readOnlyBanner
 class _Translations$editor$readOnlyBanner$cs extends Translations$editor$readOnlyBanner$en {
 	_Translations$editor$readOnlyBanner$cs._(TranslationsCs root) : this._root = root, super.internal(root);
@@ -824,7 +838,7 @@ class _Translations$editor$quill$cs extends Translations$editor$quill$en {
 	final TranslationsCs _root; // ignore: unused_field
 
 	// Translations
-	@override String get typeSomething => 'Něco sem napište...';
+	@override String get typeSomething => 'Něco sem napište…';
 }
 
 // Path: editor.hud

@@ -252,6 +252,7 @@ profile:
       انتقل إلى موقع الخادم الخاص بك وقم بتسجيل الدخول. ثم انتقل إلى الإعدادات> حذف الحساب.
       إذا كنت تستخدم خادم Saber الرسمي، فسيتم حذف حسابك بعد فترة سماح مدتها أسبوع. يمكنك الاتصال بي على adilhanney@disroot.org خلال هذه الفترة لإلغاء الحذف.
       إذا كنت تستخدم خادم جهة خارجية، فقد لا يكون هناك خيار لحذف حسابك: ستحتاج إلى استشارة خصوصية الخادم سياسة لمزيد من المعلومات.
+  quotaUsageUncapped(OUTDATED): أنت تستخدم $used
 appInfo:
   licenseNotice: |-
     Saber حقوق نشر © 2022-$buildYear  Adil Hanney
@@ -353,6 +354,9 @@ editor:
       cornell: كورنيل
     lineThickness(OUTDATED): سمك الخط
     lineThicknessDescription(OUTDATED): سماكة خط الخلفية
+  photoPdfError:
+    title(OUTDATED): خطأ
+    message(OUTDATED): "لا يمكن إضافة ملفات PDF كصورة. استخدم \"@:editor.menu.import > PDF\" لذلك."
   readOnlyBanner:
     title: وضع القراءة فقط
     watchingServer(OUTDATED): أنت حاليًا تراقب التحديثات على الخادم. تم تعطيل التحرير في هذا الوضع.
@@ -362,7 +366,7 @@ editor:
     subtitle: قد يؤدي تحرير هذه الملاحظة إلى ضياع بعض المعلومات. هل تريد تجاهل هذا وتعديله على أي حال؟
     allowEditing: السماح بالتعديل
   quill:
-    typeSomething: اكتب شيئًا هنا...
+    typeSomething: اكتب شيئًا هنا…
   hud:
     unlockZoom: إلغاء قفل التكبير
     lockZoom: قفل التكبير
@@ -372,4 +376,4 @@ editor:
     lockAxisAlignedPan: قفل التحريك إلى أفقي أو رأسي
   pages: صفحات
   untitled: بدون عنوان
-  needsToSaveBeforeExiting: حفظ التغييرات... يمكنك الخروج بأمان من المحرر عند الانتهاء
+  needsToSaveBeforeExiting: حفظ التغييرات… يمكنك الخروج بأمان من المحرر عند الانتهاء

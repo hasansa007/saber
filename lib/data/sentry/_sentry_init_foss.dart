@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/data/prefs.dart';
 
 /// Whether the Sentry SDK is available for use.
@@ -33,7 +33,7 @@ void disableSentryForTesting() {
 }
 
 class SentryWidget extends StatelessWidget {
-  const SentryWidget({super.key, required this.child});
+  const new({super.key, required this.child});
   final Widget child;
   @override
   Widget build(BuildContext context) => child;

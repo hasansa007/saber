@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:yaru/widgets.dart';
 
 class AdaptiveSwitch extends Switch {
-  const AdaptiveSwitch({
+  const new({
     super.key,
     required super.value,
     required super.onChanged,

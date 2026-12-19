@@ -4,9 +4,9 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:keybinder/keybinder.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/canvas/hud/canvas_hud.dart';
 import 'package:saber/components/canvas/interactive_canvas.dart';
 import 'package:saber/data/editor/page.dart';
@@ -17,7 +17,7 @@ import 'package:saber/pages/editor/editor.dart';
 import 'package:vector_math/vector_math_64.dart';
 
 class CanvasGestureDetector extends StatefulWidget {
-  CanvasGestureDetector({
+  new({
     super.key,
     required this.filePath,
     required this.isDrawGesture,
@@ -225,16 +225,16 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
 
     transformation.leftTranslateByDouble(
       switch (direction) {
-        AxisDirection.left => panAmount,
-        AxisDirection.right => -panAmount,
-        AxisDirection.up => 0.0,
-        AxisDirection.down => 0.0,
+        .left => panAmount,
+        .right => -panAmount,
+        .up => 0.0,
+        .down => 0.0,
       },
       switch (direction) {
-        AxisDirection.left => 0.0,
-        AxisDirection.right => 0.0,
-        AxisDirection.up => panAmount,
-        AxisDirection.down => -panAmount,
+        .left => 0.0,
+        .right => 0.0,
+        .up => panAmount,
+        .down => -panAmount,
       },
       0,
       1,
@@ -274,22 +274,10 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
     _downKey = Keybinding([
       KeyCode.from(LogicalKeyboardKey.arrowDown),
     ], inclusive: true);
-    Keybinder.bind(
-      _leftKey,
-      (bool pressed) => arrowKeyPan(AxisDirection.left, pressed),
-    );
-    Keybinder.bind(
-      _rightKey,
-      (bool pressed) => arrowKeyPan(AxisDirection.right, pressed),
-    );
-    Keybinder.bind(
-      _upKey,
-      (bool pressed) => arrowKeyPan(AxisDirection.up, pressed),
-    );
-    Keybinder.bind(
-      _downKey,
-      (bool pressed) => arrowKeyPan(AxisDirection.down, pressed),
-    );
+    Keybinder.bind(_leftKey, (bool pressed) => arrowKeyPan(.left, pressed));
+    Keybinder.bind(_rightKey, (bool pressed) => arrowKeyPan(.right, pressed));
+    Keybinder.bind(_upKey, (bool pressed) => arrowKeyPan(.up, pressed));
+    Keybinder.bind(_downKey, (bool pressed) => arrowKeyPan(.down, pressed));
 
     _setupKeybindings = true;
   }
@@ -486,7 +474,7 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
 
   @override
   Widget build(BuildContext context) {
-    final Size screenSize = MediaQuery.sizeOf(context);
+    final screenSize = MediaQuery.sizeOf(context);
 
     return Stack(
       children: [
@@ -504,10 +492,10 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
                   minScale: zoomLockedValue ?? CanvasGestureDetector.kMinScale,
                   maxScale: zoomLockedValue ?? CanvasGestureDetector.kMaxScale,
                   panEnabled: !singleFingerPanLock,
-                  panAxis: axisAlignedPanLock ? PanAxis.aligned : PanAxis.free,
+                  panAxis: axisAlignedPanLock ? .aligned : .free,
 
                   // Smoother scrolling fling gesture than the default
-                  interactionEndFrictionCoefficient: 0.3,
+                  interactionEndFrictionCoefficient: 0.1,
 
                   // we need a non-zero boundary margin so we can zoom out
                   // past the size of the page (for minScale < 1)
@@ -598,9 +586,7 @@ class CanvasGestureDetectorState extends State<CanvasGestureDetector> {
 }
 
 class _PagesBuilder extends StatelessWidget {
-  const _PagesBuilder({
-    // ignore: unused_element_parameter
-    super.key,
+  const new({
     required this.pages,
     required this.pageBuilder,
     required this.placeholderPageBuilder,
@@ -659,7 +645,7 @@ class CanvasTransformCache {
   static const _maxCacheSize = 5;
   static final _cache = LinkedList<CanvasTransformCacheItem>();
 
-  CanvasTransformCache._();
+  new _();
 
   static void add(String filePath, Matrix4 transform) {
     for (final entry in _cache) {
@@ -694,7 +680,7 @@ base class CanvasTransformCacheItem
   final String filePath;
   final Matrix4 transform;
 
-  CanvasTransformCacheItem(this.filePath, this.transform);
+  new(this.filePath, this.transform);
 }
 
 double _inverseLerp(num value, {required num min, required num max}) {

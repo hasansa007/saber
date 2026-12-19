@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:saber/components/theming/adaptive_circular_progress_indicator.dart';
 import 'package:saber/data/is_this_a_test.dart';
 import 'package:saber/data/routes.dart';
@@ -8,11 +8,7 @@ import 'package:saber/data/routes.dart';
 /// [AppBar.leading] widget in the [AppBar]
 /// to indicate the state of saving in the editor.
 class SaveIndicator extends StatelessWidget {
-  const SaveIndicator({
-    super.key,
-    required this.savingState,
-    required this.triggerSave,
-  });
+  const new({super.key, required this.savingState, required this.triggerSave});
 
   final ValueNotifier<SavingState> savingState;
   final VoidCallback triggerSave;
@@ -56,7 +52,7 @@ class SaveIndicator extends StatelessWidget {
     final isWhiteboard = !navigator.canPop();
     if (isWhiteboard) {
       // if on whiteboard, go to "recents" tab of home screen
-      context.go(HomeRoutes.getRoute(0));
+      context.go(HomeRoutes.routes[0].path);
     } else {
       navigator.pop();
     }

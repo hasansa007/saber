@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path_to_regexp/path_to_regexp.dart';
-import 'package:saber/components/navbar/horizontal_navbar.dart';
-import 'package:saber/components/navbar/vertical_navbar.dart';
+import 'package:saber/components/navbar/bottom_navbar.dart';
+import 'package:saber/components/navbar/left_navbar.dart';
+import 'package:saber/components/navbar/top_adwaita_navbar.dart';
 import 'package:saber/data/prefs.dart';
 import 'package:saber/data/routes.dart';
 import 'package:saber/pages/home/home.dart';
@@ -11,11 +12,7 @@ import 'package:saber/pages/home/whiteboard.dart';
 import 'package:stow_codecs/stow_codecs.dart';
 
 class ResponsiveNavbar extends HookWidget {
-  const ResponsiveNavbar({
-    super.key,
-    required this.body,
-    this.selectedIndex = 0,
-  });
+  const new({super.key, required this.body, this.selectedIndex = 0});
 
   final Widget body;
   final int selectedIndex;
@@ -24,14 +21,15 @@ class ResponsiveNavbar extends HookWidget {
 
   void onDestinationSelected(BuildContext context, int index) {
     if (index == selectedIndex) return;
+    final routes = HomeRoutes.routes;
 
-    // if on whiteboard, check if saved
+    // if leaving whiteboard, check if saved
     final whiteboardPath = pathToFunction(RoutePaths.home)({
       'subpage': HomePage.whiteboardSubpage,
     });
-    if (HomeRoutes.getRoute(selectedIndex) == whiteboardPath) {
-      final savingState = Whiteboard.savingState;
-      switch (savingState) {
+    final prevRoute = HomeRoutes.routes[selectedIndex];
+    if (prevRoute.path == whiteboardPath) {
+      switch (Whiteboard.savingState) {
         case null:
         case .saved:
           break;
@@ -43,12 +41,15 @@ class ResponsiveNavbar extends HookWidget {
       }
     }
 
-    context.go(HomeRoutes.getRoute(index));
+    final route = routes[index];
+    context.go(route.path);
   }
 
   @override
   Widget build(BuildContext context) {
     useListenable(stows.locale); // update navbar text
+
+    final theme = Theme.of(context);
 
     final screenSize = MediaQuery.sizeOf(context);
     isLargeScreen = useListenableSelector(
@@ -60,31 +61,35 @@ class ResponsiveNavbar extends HookWidget {
       },
     );
 
+    if (isLargeScreen && theme.platform == .linux) {
+      return Scaffold(
+        appBar: TopAdwaitaNavbar(
+          selectedIndex: selectedIndex,
+          onDestinationSelected: (i) => onDestinationSelected(context, i),
+        ),
+        body: body,
+      );
+    }
+
     if (isLargeScreen) {
       return Scaffold(
         body: Row(
+          crossAxisAlignment: .stretch,
           children: [
-            IntrinsicWidth(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 300),
-                child: VerticalNavbar(
-                  destinations: HomeRoutes.navigationRailDestinations,
-                  selectedIndex: selectedIndex,
-                  onDestinationSelected: (i) =>
-                      onDestinationSelected(context, i),
-                ),
-              ),
+            LeftNavbar(
+              selectedIndex: selectedIndex,
+              onDestinationSelected: (i) => onDestinationSelected(context, i),
             ),
             Expanded(child: body),
           ],
         ),
       );
-    } // else mobile
+    }
 
-    final navbarClearance = HorizontalNavbar.clearanceHeightOf(context);
+    final navbarClearance = BottomNavbar.clearanceHeightOf(context);
     final mediaQuery = MediaQuery.of(context);
     return ColoredBox(
-      color: Theme.of(context).scaffoldBackgroundColor,
+      color: theme.scaffoldBackgroundColor,
       child: Stack(
         children: [
           MediaQuery(
@@ -98,8 +103,7 @@ class ResponsiveNavbar extends HookWidget {
           PositionedDirectional(
             bottom: 0,
             end: 0,
-            child: HorizontalNavbar(
-              destinations: HomeRoutes.navigationDestinations,
+            child: BottomNavbar(
               selectedIndex: selectedIndex,
               onDestinationSelected: (i) => onDestinationSelected(context, i),
             ),

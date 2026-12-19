@@ -16,7 +16,7 @@ class TranslationsHe extends Translations with BaseTranslations<AppLocale, Trans
 	/// Constructing via the enum [AppLocale.build] is preferred.
 	TranslationsHe({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<AppLocale, Translations>? meta})
 		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
-		  $meta = meta ?? TranslationMetadata(
+		  _meta = meta ?? TranslationMetadata(
 		    locale: AppLocale.he,
 		    overrides: overrides ?? {},
 		    cardinalResolver: cardinalResolver,
@@ -25,7 +25,8 @@ class TranslationsHe extends Translations with BaseTranslations<AppLocale, Trans
 		  super(cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver);
 
 	/// Metadata for the translations of <he>.
-	@override final TranslationMetadata<AppLocale, Translations> $meta;
+	final TranslationMetadata<AppLocale, Translations> _meta;
+	@override TranslationMetadata<AppLocale, Translations> get $meta => _meta;
 
 	late final TranslationsHe _root = this; // ignore: unused_field
 
@@ -171,6 +172,7 @@ class _Translations$profile$he extends Translations$profile$en {
 	@override String get title => 'הפרופיל שלי';
 	@override String get logout => 'התנתק';
 	@override String quotaUsage({required Object used, required Object total, required Object percent}) => 'נעשה שימוש ב־${used} מתוך ${total} (‏${percent}‏%)';
+	@override String quotaUsageUncapped({required Object used}) => 'נעשה שימוש ב־${used}';
 	@override String get connectedTo => 'התחברת אל';
 	@override late final _Translations$profile$quickLinks$he quickLinks = _Translations$profile$quickLinks$he._(_root);
 	@override String get faqTitle => 'שאלות ותשובות';
@@ -223,13 +225,14 @@ class _Translations$editor$he extends Translations$editor$en {
 	@override late final _Translations$editor$imageOptions$he imageOptions = _Translations$editor$imageOptions$he._(_root);
 	@override late final _Translations$editor$selectionBar$he selectionBar = _Translations$editor$selectionBar$he._(_root);
 	@override late final _Translations$editor$menu$he menu = _Translations$editor$menu$he._(_root);
+	@override late final _Translations$editor$photoPdfError$he photoPdfError = _Translations$editor$photoPdfError$he._(_root);
 	@override late final _Translations$editor$readOnlyBanner$he readOnlyBanner = _Translations$editor$readOnlyBanner$he._(_root);
 	@override late final _Translations$editor$versionTooNew$he versionTooNew = _Translations$editor$versionTooNew$he._(_root);
 	@override late final _Translations$editor$quill$he quill = _Translations$editor$quill$he._(_root);
 	@override late final _Translations$editor$hud$he hud = _Translations$editor$hud$he._(_root);
 	@override String get pages => 'עמודים';
 	@override String get untitled => 'חסר כותרת';
-	@override String get needsToSaveBeforeExiting => 'השינויים נשמרים... אפשר לצאת בבטחה מהעורך בעת סיום השמירה';
+	@override String get needsToSaveBeforeExiting => 'השינויים נשמרים… אפשר לצאת בבטחה מהעורך בעת סיום השמירה';
 }
 
 // Path: home.tabs
@@ -793,6 +796,17 @@ class _Translations$editor$menu$he extends Translations$editor$menu$en {
 	@override late final _Translations$editor$menu$bgPatterns$he bgPatterns = _Translations$editor$menu$bgPatterns$he._(_root);
 }
 
+// Path: editor.photoPdfError
+class _Translations$editor$photoPdfError$he extends Translations$editor$photoPdfError$en {
+	_Translations$editor$photoPdfError$he._(TranslationsHe root) : this._root = root, super.internal(root);
+
+	final TranslationsHe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'שגיאה';
+	@override String get message => 'לא ניתן לייצא קובצי PDF כתמונות. במקום זאת, יש להשתמש בתכונה „‎${_root.editor.menu.import} > PDF”.';
+}
+
 // Path: editor.readOnlyBanner
 class _Translations$editor$readOnlyBanner$he extends Translations$editor$readOnlyBanner$en {
 	_Translations$editor$readOnlyBanner$he._(TranslationsHe root) : this._root = root, super.internal(root);
@@ -824,7 +838,7 @@ class _Translations$editor$quill$he extends Translations$editor$quill$en {
 	final TranslationsHe _root; // ignore: unused_field
 
 	// Translations
-	@override String get typeSomething => 'אפשר להקליד כאן משהו...';
+	@override String get typeSomething => 'אפשר להקליד כאן משהו…';
 }
 
 // Path: editor.hud
