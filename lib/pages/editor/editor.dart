@@ -20,6 +20,7 @@ import 'package:saber/components/canvas/_stroke.dart';
 import 'package:saber/components/canvas/canvas.dart';
 import 'package:saber/components/canvas/canvas_gesture_detector.dart';
 import 'package:saber/components/canvas/canvas_image.dart';
+import 'package:saber/components/canvas/hover_preview.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
 import 'package:saber/components/canvas/save_indicator.dart';
 import 'package:saber/components/editor/read_only_banner.dart';
@@ -529,6 +530,18 @@ class EditorState extends State<Editor> {
         return i;
     }
     return null;
+  }
+
+  /// The size on screen of one unit of the page at [focalPoint],
+  /// or null if there's no page there.
+  double? getPageScale(Offset focalPoint) {
+    if (coreInfo.readOnly) return null;
+    final pageIndex = onWhichPageIsFocalPoint(focalPoint);
+    if (pageIndex == null) return null;
+    final renderBox = coreInfo.pages[pageIndex].renderBox!;
+    return (renderBox.localToGlobal(const Offset(1, 0)) -
+            renderBox.localToGlobal(.zero))
+        .distance;
   }
 
   /// The position of the previous draw gesture event.
@@ -1670,7 +1683,16 @@ class EditorState extends State<Editor> {
     // Not over the toolbar's bars, so that it doesn't cover them
     final Widget canvas = Stack(
       children: [
-        Positioned.fill(child: canvasGestureDetector),
+        Positioned.fill(
+          child: HoverPreview(
+            tool: currentTool,
+            invert:
+                stows.editorAutoInvert.value &&
+                Theme.brightnessOf(context) == .dark,
+            getPageScale: getPageScale,
+            child: canvasGestureDetector,
+          ),
+        ),
         if (useFloatingPalette &&
             _isFloatingPaletteOpen &&
             !coreInfo.readOnly &&
