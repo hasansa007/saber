@@ -271,6 +271,8 @@ update:
 editor:
   toolbar:
     togglePalette: Toggle tool palette
+    ruler: Ruler
+    protractor: Protractor
     toggleColors: Toggle colors (Ctrl C)
     select: Select
     toggleEraser: Toggle eraser (Ctrl E)

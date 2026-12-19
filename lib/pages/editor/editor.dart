@@ -22,6 +22,8 @@ import 'package:saber/components/canvas/canvas_gesture_detector.dart';
 import 'package:saber/components/canvas/canvas_image.dart';
 import 'package:saber/components/canvas/hover_preview.dart';
 import 'package:saber/components/canvas/image/editor_image.dart';
+import 'package:saber/components/canvas/ruler/ruler_controller.dart';
+import 'package:saber/components/canvas/ruler/ruler_overlay.dart';
 import 'package:saber/components/canvas/save_indicator.dart';
 import 'package:saber/components/editor/read_only_banner.dart';
 import 'package:saber/components/theming/adaptive_alert_dialog.dart';
@@ -556,6 +558,10 @@ class EditorState extends State<Editor> {
   /// The position of the previous draw gesture event on the screen.
   Offset _lastFocalPoint = .zero;
 
+  final _ruler = RulerController();
+  @visibleForTesting
+  RulerController get ruler => _ruler;
+
   late final _shapeSnapper = ShapeSnapper(
     onSnap: () {
       if (!mounted) return;
@@ -620,7 +626,10 @@ class EditorState extends State<Editor> {
   void onDrawStart(ScaleStartDetails details) {
     _isDrawing = true;
     final page = coreInfo.pages[dragPageIndex!];
-    final position = page.renderBox!.globalToLocal(details.focalPoint);
+    _startRulerStroke(details.focalPoint);
+    final position = page.renderBox!.globalToLocal(
+      _ruler.guide(details.focalPoint),
+    );
     history.canRedo = false;
 
     _shapeSnapper.cancel();
@@ -631,7 +640,11 @@ class EditorState extends State<Editor> {
         currentTool is Pen &&
         currentTool is! ShapePen;
     if (currentTool is Pen) {
-      if (_canSnapToShape) _shapeSnapper.onDragStart(position);
+      if (_canSnapToShape) {
+        _shapeSnapper.onDragStart(position);
+        // The stroke is already as straight as the ruler
+        if (_ruler.isGuiding) _shapeSnapper.cancel();
+      }
       (currentTool as Pen).onDragStart(
         position,
         page,
@@ -677,11 +690,15 @@ class EditorState extends State<Editor> {
       return;
     }
     final page = coreInfo.pages[dragPageIndex!];
-    Offset position = page.renderBox!.globalToLocal(details.focalPoint);
+    Offset position = page.renderBox!.globalToLocal(
+      _ruler.guide(details.focalPoint),
+    );
     Offset offset = position - previousPosition;
 
     if (currentTool is Pen) {
-      if (!_canSnapToShape || !_shapeSnapper.onDragUpdate(position)) {
+      if (!_canSnapToShape ||
+          _ruler.isGuiding ||
+          !_shapeSnapper.onDragUpdate(position)) {
         (currentTool as Pen).onDragUpdate(position, currentPressure);
       }
       page.redrawStrokes();
@@ -844,6 +861,7 @@ class EditorState extends State<Editor> {
         if (stows.autoStraightenLines.value &&
             currentTool is! ShapePen &&
             !(_canSnapToShape && _shapeSnapper.hasSnapped) &&
+            !_ruler.isGuiding &&
             newStroke.isStraightLine()) {
           newStroke.convertToLine();
         }
@@ -899,7 +917,19 @@ class EditorState extends State<Editor> {
       }
     });
 
+    _ruler.endStroke();
+
     if (shouldSave) autosaveAfterDelay();
+  }
+
+  /// Lets the stroke follow the edge of the ruler if it starts near one.
+  void _startRulerStroke(Offset focalPoint) {
+    final tool = currentTool;
+    if (tool is! Pen || tool is ShapePen) return _ruler.endStroke();
+    _ruler.startStroke(
+      focalPoint,
+      tool.options.size * (getPageScale(focalPoint) ?? 1),
+    );
   }
 
   void onInteractionEnd(ScaleEndDetails details) {
@@ -1669,9 +1699,10 @@ class EditorState extends State<Editor> {
         stows.editorToolbarAlignment.value == .left ||
         stows.editorToolbarAlignment.value == .right;
 
-    final useFloatingPalette =
-        stows.editorFloatingPalette.value &&
+    final isWideScreen =
         MediaQuery.sizeOf(context).width >= FloatingPalette.minScreenWidth;
+    final useFloatingPalette =
+        stows.editorFloatingPalette.value && isWideScreen;
 
     final Widget canvasGestureDetector = CanvasGestureDetector(
       key: _canvasGestureDetectorKey,
@@ -1723,6 +1754,18 @@ class EditorState extends State<Editor> {
             child: canvasGestureDetector,
           ),
         ),
+        if (_ruler.type != null && !coreInfo.readOnly)
+          Positioned.fill(
+            child: RulerOverlay(
+              controller: _ruler,
+              transformationController: _transformationController,
+              getPageScale: (overlayWidth) {
+                final pageWidth = coreInfo.pages[currentPageIndex].size.width;
+                return _transformationController.value.approxScale *
+                    (overlayWidth / pageWidth).clamp(0, 1);
+              },
+            ),
+          ),
         if (useFloatingPalette &&
             _isFloatingPaletteOpen &&
             !coreInfo.readOnly &&
@@ -1942,6 +1985,7 @@ class EditorState extends State<Editor> {
                 ),
                 actions: [
                   if (useFloatingPalette) ..._floatingPaletteActions(),
+                  if (ApplePencil.isSupported && isWideScreen) _rulerButton(),
                   IconButton(
                     icon: const AdaptiveIcon(
                       icon: Icons.insert_page_break,
@@ -2029,6 +2073,29 @@ class EditorState extends State<Editor> {
       ),
     );
   }
+
+  /// Shows or hides the ruler and protractor.
+  Widget _rulerButton() => PopupMenuButton<RulerType>(
+    icon: Icon(
+      _ruler.type == null ? Icons.straighten_outlined : Icons.straighten,
+    ),
+    iconColor: _ruler.type == null ? null : ColorScheme.of(context).primary,
+    tooltip: t.editor.toolbar.ruler,
+    enabled: !coreInfo.readOnly,
+    onSelected: (type) =>
+        setState(() => _ruler.type = _ruler.type == type ? null : type),
+    itemBuilder: (context) => [
+      for (final (type, name) in [
+        (RulerType.ruler, t.editor.toolbar.ruler),
+        (RulerType.protractor, t.editor.toolbar.protractor),
+      ])
+        CheckedPopupMenuItem(
+          value: type,
+          checked: _ruler.type == type,
+          child: Text(name),
+        ),
+    ],
+  );
 
   /// The toolbar buttons that aren't in the [FloatingPalette].
   List<Widget> _floatingPaletteActions() {
@@ -2404,6 +2471,7 @@ class EditorState extends State<Editor> {
     _lastSeenPointerCountTimer?.cancel();
     _applePencilSubscription?.cancel();
     _shapeSnapper.cancel();
+    _ruler.dispose();
 
     _removeKeybindings();
 
